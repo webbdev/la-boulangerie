@@ -1,0 +1,13 @@
+{
+  "name": "la-boulangerie",
+  "private": true,
+  "description": "La Boulangerie: Next.js website, Sanity Studio and FastAPI chat/orders service",
+  "scripts": {
+    "setup": "npm --prefix web install && npm --prefix studio install && cd api && PY=$(command -v python3.14 || command -v python3.13 || command -v python3.12 || command -v python3.11) || { echo 'Python 3.11+ is required for api/ (install one, e.g. with uv or Homebrew)'; exit 1; } && $PY -m venv --clear .venv &&.venv/bin/pip install -r requirements-dev.txt",
+    "dev:web": "npm --prefix web run dev",
+    "dev:studio": "npm --prefix studio run dev",
+    "dev:api": "cd api && .venv/bin/python -m uvicorn app.main:app --reload --port 8000",
+    "test": "cd api && .venv/bin/python -m pytest -q && cd ../web && npm run lint && npm run typecheck",
+    "build": "npm --prefix web run build && npm --prefix studio run build"
+  }
+}

@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+/* Design tokens from the La Boulangerie prototype: terracotta + near-white, Questrial headings. */
+@theme {
+  --color-terra: #a85a43;
+  --color-terra-dark: #8b4b39;
+  --color-cream: #fafaf9;
+  --color-on: #f7f4f2;
+  --color-peach: #f2c9ae;
+  --font-display: var(--font-questrial), "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --container-site: 1320px;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+  }
+  body {
+    @apply bg-cream text-terra-dark font-sans text-[17px] leading-relaxed antialiased;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-normal tracking-tight text-balance;
+    line-height: 1.05;
+  }
+  :focus-visible {
+    outline: 3px solid #e9b88f;
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .band {
+    @apply px-[max(5vw,16px)] py-[clamp(48px,7vw,110px)];
+  }
+  .wrap {
+    @apply mx-auto w-full max-w-site;
+  }
+  .pill {
+    @apply inline-flex min-h-13 min-w-45 items-center justify-center rounded-full bg-on px-8 text-[17px] text-terra no-underline transition-transform hover:-translate-y-0.5;
+  }
+  .pill-solid {
+    @apply bg-terra text-on;
+  }
+  .pill-line {
+    @apply border border-terra-dark bg-transparent text-terra-dark;
+  }
+  .h-section {
+    font-size: clamp(40px, 6vw, 84px);
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

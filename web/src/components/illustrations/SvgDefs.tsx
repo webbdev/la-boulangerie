@@ -1,0 +1,1 @@
+export { SvgDefs } from "./index";

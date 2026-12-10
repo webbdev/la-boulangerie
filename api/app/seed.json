@@ -1,0 +1,211 @@
+{
+  "settings": {
+    "name": "La Boulangerie",
+    "tagline": "Neighbourhood bakery & coffee",
+    "address": "14 Wheatsheaf Lane, London E8 2AB",
+    "phone": "020 7946 0321",
+    "email": "hello@laboulangerie.example",
+    "weekdayHours": {
+      "open": "07:00",
+      "close": "19:00"
+    },
+    "weekendHours": {
+      "open": "08:00",
+      "close": "18:00"
+    },
+    "policies": "Oat and soy milk at no extra charge. Kitchen handles wheat, nuts, sesame, dairy and eggs; no certified gluten-free products. Pre-order by 20:00 for next-day pickup from opening. Dogs welcome. Step-free entrance.",
+    "social": [
+      {
+        "label": "Instagram",
+        "url": "https://instagram.com"
+      },
+      {
+        "label": "Facebook",
+        "url": "https://facebook.com"
+      },
+      {
+        "label": "YouTube",
+        "url": "https://youtube.com"
+      }
+    ]
+  },
+  "menu": [
+    {
+      "title": "Baked goods",
+      "slug": "baked-goods",
+      "order": 1,
+      "items": [
+        {
+          "name": "Classic sourdough loaf",
+          "price": 5.5,
+          "tags": [
+            "vegan"
+          ]
+        },
+        {
+          "name": "Whole wheat sourdough",
+          "price": 5.8,
+          "tags": [
+            "vegan"
+          ]
+        },
+        {
+          "name": "Olive and rosemary sourdough",
+          "price": 6.2,
+          "tags": [
+            "vegan"
+          ]
+        },
+        {
+          "name": "Classic baguette",
+          "price": 2.8,
+          "tags": [
+            "vegan"
+          ]
+        },
+        {
+          "name": "Butter croissant",
+          "price": 3.2,
+          "tags": [
+            "vegetarian"
+          ]
+        },
+        {
+          "name": "Pain au chocolat",
+          "price": 3.5,
+          "tags": [
+            "vegetarian"
+          ]
+        },
+        {
+          "name": "Cheddar stuffed pretzel",
+          "price": 3.9,
+          "tags": [
+            "vegetarian"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Drinks",
+      "slug": "drinks",
+      "order": 2,
+      "items": [
+        {
+          "name": "Coffee",
+          "price": 2.9,
+          "description": "Locally roasted, brewed in-house: espresso, americano or filter."
+        },
+        {
+          "name": "Flat white",
+          "price": 3.6,
+          "description": "Double ristretto with steamed milk. Oat milk free."
+        },
+        {
+          "name": "Fresh juice",
+          "description": "Orange, carrot and ginger, squeezed to order.",
+          "sizes": [
+            {
+              "label": "Small",
+              "price": 2.5
+            },
+            {
+              "label": "Medium",
+              "price": 3.5
+            },
+            {
+              "label": "Large",
+              "price": 4.5
+            }
+          ]
+        },
+        {
+          "name": "Healthy smoothie",
+          "price": 4.5,
+          "description": "Banana, berries, oats and yoghurt."
+        },
+        {
+          "name": "Hot chocolate",
+          "price": 3.8,
+          "description": "70% dark chocolate melted into whole milk."
+        },
+        {
+          "name": "Wine",
+          "price": 6.5,
+          "description": "Glass of red, white or rosé, from 12:00."
+        }
+      ]
+    },
+    {
+      "title": "Cakes & sweets",
+      "slug": "cakes-and-sweets",
+      "order": 3,
+      "items": [
+        {
+          "name": "Berry tart",
+          "price": 4.8,
+          "tags": [
+            "vegetarian"
+          ]
+        },
+        {
+          "name": "Chocolate chip cookie cake, slice",
+          "price": 4.5,
+          "tags": [
+            "vegetarian"
+          ]
+        },
+        {
+          "name": "Lemon & poppy seed loaf",
+          "price": 3.8,
+          "tags": [
+            "vegetarian"
+          ]
+        },
+        {
+          "name": "Vegan brownie",
+          "price": 3.4,
+          "tags": [
+            "vegan"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Brunch",
+      "slug": "brunch",
+      "order": 4,
+      "items": [
+        {
+          "name": "Sourdough toast & cultured butter",
+          "price": 4.5,
+          "description": "With house jam.",
+          "tags": [
+            "vegetarian"
+          ]
+        },
+        {
+          "name": "Croque monsieur",
+          "price": 9.5,
+          "description": "Ham, gruyère, béchamel on sourdough."
+        },
+        {
+          "name": "Eggs on toast",
+          "price": 8.5,
+          "description": "Soft scrambled, chives.",
+          "tags": [
+            "vegetarian"
+          ]
+        },
+        {
+          "name": "Granola bowl",
+          "price": 7,
+          "description": "Yoghurt, poached fruit, toasted oats.",
+          "tags": [
+            "vegetarian"
+          ]
+        }
+      ]
+    }
+  ]
+}
