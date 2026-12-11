@@ -30,8 +30,10 @@ export default async function Home() {
               See Menu
             </Link>
           </div>
-          <div className="relative aspect-[4/3] overflow-hidden bg-[#efe6da] sm:aspect-[16/7]">
-            <Picture image={home.heroImage} alt="Inside the bakery" priority fallback={photos.hero} />
+          <div className="relative aspect-[4/3] overflow-clip bg-[#efe6da] sm:aspect-[16/7]">
+            <div className="scroll-zoom absolute inset-0">
+              <Picture image={home.heroImage} alt="Inside the bakery" priority fallback={photos.hero} />
+            </div>
           </div>
         </div>
       </section>
@@ -74,8 +76,10 @@ export default async function Home() {
         <div className="wrap">
           <h2 className="h-section mb-[clamp(40px,6vw,96px)]">{home.aboutTitle}</h2>
           <div className="grid items-center gap-[clamp(32px,7vw,140px)] md:grid-cols-[0.8fr_1fr]">
-            <div className="relative aspect-[4/3] overflow-hidden md:aspect-[4/5]">
-              <Picture image={home.aboutImage} alt="Our bakery" width={900} sizes="(min-width: 768px) 45vw, 100vw" fallback={photos.about} />
+            <div className="relative aspect-[4/3] overflow-clip md:aspect-[4/5]">
+              <div className="scroll-slide absolute inset-0">
+                <Picture image={home.aboutImage} alt="Our bakery" width={900} sizes="(min-width: 768px) 45vw, 100vw" fallback={photos.about} />
+              </div>
             </div>
             <div>
               <h3 className="mb-7 text-[clamp(20px,1.8vw,24px)]">{home.aboutSubtitle}</h3>
@@ -88,8 +92,10 @@ export default async function Home() {
       {/* Special offers */}
       <section aria-label="Special offers" className="band">
         <div className="wrap grid items-center md:grid-cols-12">
-          <div className="relative aspect-[3/2] overflow-hidden md:col-[4/13] md:row-1">
-            <Picture image={home.offerImage} alt="Seasonal bakes" width={1400} sizes="(min-width: 768px) 75vw, 100vw" fallback={photos.offer} />
+          <div className="relative aspect-[3/2] overflow-clip md:col-[4/13] md:row-1">
+            <div className="scroll-slide absolute inset-0">
+              <Picture image={home.offerImage} alt="Seasonal bakes" width={1400} sizes="(min-width: 768px) 75vw, 100vw" fallback={photos.offer} />
+            </div>
           </div>
           <div className="relative bg-terra-dark p-[clamp(32px,5vw,72px)] text-on md:col-[1/7] md:row-1">
             <h2 className="mb-[clamp(40px,6vw,96px)] text-[clamp(40px,5vw,76px)]">{home.offerTitle}</h2>

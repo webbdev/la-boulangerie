@@ -60,6 +60,39 @@
   }
 }
 
+/* Scroll-linked photo motion, reversed when scrolling back up.
+   scroll-zoom (hero): zooms out as the photo scrolls up the screen.
+   scroll-slide (about, special offers): enlarged photo glides left to right inside its frame.
+   The photo's box must use overflow: clip, not hidden: hidden makes it the scroll container the timeline follows. */
+@keyframes scroll-zoom {
+  from {
+    transform: scale(1.2);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes scroll-slide {
+  from {
+    transform: translateX(-8%) scale(1.2);
+  }
+  to {
+    transform: translateX(8%) scale(1.2);
+  }
+}
+@supports (animation-timeline: view()) {
+  .scroll-zoom,
+  .scroll-slide {
+    animation: scroll-zoom linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+    will-change: transform;
+  }
+  .scroll-slide {
+    animation-name: scroll-slide;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
