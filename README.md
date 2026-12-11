@@ -68,7 +68,7 @@ Run all the checks with `npm test` (pytest, ESLint and TypeScript).
 **What the owner can edit:**
 
 - **Site settings:** name, address, phone, opening hours, allergen and policy notes, social links.
-- **Home page:** every heading and paragraph, plus optional photos that replace the built-in illustrations.
+- **Home page:** every heading and paragraph, plus optional photos that replace the built-in default photos.
 - **Menu:** categories and items, each with a price or sizes and dietary tags.
 - **Reviews:** customer reviews. Add real ones only; until there are any, the site shows placeholder rows.
 
@@ -108,7 +108,7 @@ Run all the checks with `npm test` (pytest, ESLint and TypeScript).
 web/src/
   app/               layout, home page, /menu, /api/revalidate
   components/        Header, MobileMenu (drawer), Footer, Carousel, OrderForm, ChatWidget, OpenNow…
-  components/illustrations/   SVG illustrations used until real photos are uploaded
+  assets/photos/     default photos used until real ones are uploaded (credits in CREDITS.md)
   content/seed.ts    sample content and fallback values
   lib/               Sanity client, cached content loader, types
 studio/

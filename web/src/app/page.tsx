@@ -1,20 +1,10 @@
 import Link from "next/link";
+import { photos } from "@/assets/photos";
 import { Carousel } from "@/components/Carousel";
 import { OpenNow } from "@/components/OpenNow";
 import { OrderForm } from "@/components/OrderForm";
 import { Picture } from "@/components/Picture";
-import {
-  Baguettes,
-  BreadShelves,
-  CakeTop,
-  CoffeeCroissant,
-  CounterScene,
-  CroissantTray,
-  DoughTexture,
-  LoafOnLinen,
-  LoafTop,
-  TartStand,
-} from "@/components/illustrations";
+import { DoughTexture } from "@/components/illustrations";
 import { getContent, gbp } from "@/lib/content";
 
 export default async function Home() {
@@ -26,9 +16,9 @@ export default async function Home() {
   return (
     <>
       {/* Hero */}
-      <section id="top" className="band bg-terra pb-0 text-on">
+      <section id="top" className="band bg-terra pb-[max(5vw,16px)] text-on">
         <div className="wrap">
-          <h1 className="max-w-[12ch] text-[clamp(52px,8.6vw,132px)] leading-[0.98]">{home.heroTitle}</h1>
+          <h1 className="max-w-[9.5em] text-[clamp(36px,7vw,100px)] leading-[1.1] min-[901px]:leading-[1.05]">{home.heroTitle}</h1>
           <div className="mt-7 mb-[clamp(40px,6vw,80px)] flex flex-wrap items-end justify-between gap-6">
             <p className="m-0 max-w-[34em] text-[clamp(18px,1.6vw,22px)]">
               {home.heroText}
@@ -41,7 +31,7 @@ export default async function Home() {
             </Link>
           </div>
           <div className="relative aspect-[4/3] overflow-hidden bg-[#efe6da] sm:aspect-[16/7]">
-            <Picture image={home.heroImage} alt="Inside the bakery" priority fallback={<CounterScene className="block size-full" />} />
+            <Picture image={home.heroImage} alt="Inside the bakery" priority fallback={photos.hero} />
           </div>
         </div>
       </section>
@@ -51,14 +41,14 @@ export default async function Home() {
         <div className="grid place-items-center px-[max(5vw,16px)] py-[clamp(40px,6vw,96px)]">
           <div className="w-full max-w-[520px]">
             <Carousel label="Specials pictures" trackClassName="aspect-[1/1.1]">
-              {(specials ?? [null, null, null]).map((img, i) => (
+              {(specials ?? photos.specials.map(() => null)).map((img, i) => (
                 <div key={i} className="relative min-w-0 flex-[0_0_100%] snap-start">
                   <Picture
                     image={img ?? undefined}
                     alt="Bakery special"
                     width={900}
                     sizes="(min-width: 768px) 520px, 100vw"
-                    fallback={[<CakeTop key="c" />, <TartStand key="t" />, <CroissantTray key="r" />][i % 3]}
+                    fallback={photos.specials[i % photos.specials.length]}
                   />
                 </div>
               ))}
@@ -85,7 +75,7 @@ export default async function Home() {
           <h2 className="h-section mb-[clamp(40px,6vw,96px)]">{home.aboutTitle}</h2>
           <div className="grid items-center gap-[clamp(32px,7vw,140px)] md:grid-cols-[0.8fr_1fr]">
             <div className="relative aspect-[4/3] overflow-hidden md:aspect-[4/5]">
-              <Picture image={home.aboutImage} alt="Our bakery" width={900} sizes="(min-width: 768px) 45vw, 100vw" fallback={<BreadShelves />} />
+              <Picture image={home.aboutImage} alt="Our bakery" width={900} sizes="(min-width: 768px) 45vw, 100vw" fallback={photos.about} />
             </div>
             <div>
               <h3 className="mb-7 text-[clamp(20px,1.8vw,24px)]">{home.aboutSubtitle}</h3>
@@ -99,7 +89,7 @@ export default async function Home() {
       <section aria-label="Special offers" className="band">
         <div className="wrap grid items-center md:grid-cols-12">
           <div className="relative aspect-[3/2] overflow-hidden md:col-[4/13] md:row-1">
-            <Picture image={home.offerImage} alt="Seasonal bakes" width={1400} sizes="(min-width: 768px) 75vw, 100vw" fallback={<LoafOnLinen />} />
+            <Picture image={home.offerImage} alt="Seasonal bakes" width={1400} sizes="(min-width: 768px) 75vw, 100vw" fallback={photos.offer} />
           </div>
           <div className="relative bg-terra-dark p-[clamp(32px,5vw,72px)] text-on md:col-[1/7] md:row-1">
             <h2 className="mb-[clamp(40px,6vw,96px)] text-[clamp(40px,5vw,76px)]">{home.offerTitle}</h2>
@@ -117,14 +107,14 @@ export default async function Home() {
         <h2 className="h-section mb-[clamp(32px,5vw,72px)] text-center">Gallery</h2>
         <div className="mx-auto max-w-site">
           <Carousel label="Gallery pictures" variant="terra" trackClassName="gap-6 px-[6%]">
-            {(gallery ?? [null, null, null]).map((img, i) => (
+            {(gallery ?? photos.gallery.map(() => null)).map((img, i) => (
               <div key={i} className="relative aspect-video min-w-0 flex-[0_0_88%] snap-center overflow-hidden">
                 <Picture
                   image={img ?? undefined}
                   alt="From our kitchen"
                   width={1600}
                   sizes="88vw"
-                  fallback={[<LoafTop key="l" />, <Baguettes key="b" />, <CoffeeCroissant key="c" />][i % 3]}
+                  fallback={photos.gallery[i % photos.gallery.length]}
                 />
               </div>
             ))}

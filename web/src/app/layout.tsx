@@ -5,7 +5,6 @@ import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ChatWidget } from "@/components/ChatWidget";
-import { SvgDefs } from "@/components/illustrations/SvgDefs";
 import { getContent } from "@/lib/content";
 
 // Questrial (SIL Open Font License), self-hosted so builds need no network access.
@@ -31,7 +30,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-GB" className={questrial.variable}>
       <body>
-        <SvgDefs />
         <Header settings={settings} />
         <main>{children}</main>
         <Footer settings={settings} />

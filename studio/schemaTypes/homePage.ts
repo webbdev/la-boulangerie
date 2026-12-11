@@ -5,7 +5,7 @@ const img = (name: string, title: string) =>
     name,
     title,
     type: "image",
-    description: "Optional. Leave empty to keep the built-in illustration.",
+    description: "Optional. Leave empty to keep the built-in default photo.",
     options: { hotspot: true },
     fields: [defineField({ name: "alt", title: "Alt text", type: "string" })],
   });
@@ -15,7 +15,7 @@ const gallery = (name: string, title: string) =>
     name,
     title,
     type: "array",
-    description: "Optional. Leave empty to keep the built-in illustrations.",
+    description: "Optional. Leave empty to keep the built-in default photos.",
     of: [defineArrayMember({ type: "image", options: { hotspot: true }, fields: [defineField({ name: "alt", type: "string" })] })],
   });
 

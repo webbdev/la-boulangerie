@@ -1,0 +1,28 @@
+// Default photos, shown until the editor uploads their own in Sanity. Sources and licences: CREDITS.md
+import aboutBreadShelves from "./about-bread-shelves.jpg";
+import galleryBaguettes from "./gallery-baguettes.jpg";
+import galleryCroissantLatte from "./gallery-croissant-latte.jpg";
+import galleryCroissantTray from "./gallery-croissant-tray.jpg";
+import galleryPastryBasket from "./gallery-pastry-basket.jpg";
+import heroMarketLoaves from "./hero-market-loaves.jpg";
+import offerSourdough from "./offer-sourdough.jpg";
+import specialCroissant from "./special-croissant.jpg";
+import specialKnotBuns from "./special-knot-buns.jpg";
+import specialPastryBoard from "./special-pastry-board.jpg";
+
+export const photos = {
+  hero: { src: heroMarketLoaves, alt: "Sourdough loaves in paper bags beside a large dark loaf" },
+  about: { src: aboutBreadShelves, alt: "Shelves of fresh bread and pastries" },
+  offer: { src: offerSourdough, alt: "A floured, scored sourdough loaf on a cooling rack" },
+  specials: [
+    { src: specialCroissant, alt: "A sugar-dusted croissant on a dark wooden board" },
+    { src: specialPastryBoard, alt: "Sugar-dusted twisted pastries on a wooden board" },
+    { src: specialKnotBuns, alt: "Pearl-sugar knot buns on baking paper" },
+  ],
+  gallery: [
+    { src: galleryCroissantTray, alt: "A tray of golden croissants" },
+    { src: galleryBaguettes, alt: "Épi baguettes on a dark worktop" },
+    { src: galleryPastryBasket, alt: "A basket of croissants and pains au chocolat" },
+    { src: galleryCroissantLatte, alt: "A butter croissant and a latte" },
+  ],
+};
