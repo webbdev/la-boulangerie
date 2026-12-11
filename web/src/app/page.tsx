@@ -59,7 +59,7 @@ export default async function Home() {
           <DoughTexture className="absolute inset-0 size-full" />
           <div className="relative grid aspect-[1/1.1] w-full max-w-[520px] place-content-center gap-7 bg-terra-dark p-10 text-center text-on">
             <h2 className="text-[clamp(36px,4vw,56px)]">{home.specialsTitle}</h2>
-            <p className="m-0 text-[19px]">{home.specialsText}</p>
+            <p className="m-0 mx-auto max-w-[14.7em] text-[19px]">{home.specialsText}</p>
             <div>
               <Link href="/menu" className="pill">
                 See Menu

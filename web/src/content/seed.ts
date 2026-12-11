@@ -27,7 +27,7 @@ export const seed: Content = {
     heroTitle: "Your Neighbourhood Boulangerie",
     heroText:
       "Bread, pastries and coffee made from scratch, fresh every morning.",
-    specialsTitle: "Our bakehouse specials",
+    specialsTitle: "Our bakery specials",
     specialsText: "Handmade breads and pastries to delight your senses",
     aboutTitle: "About La Boulangerie",
     aboutSubtitle: "Tradition and love baked into every loaf",
