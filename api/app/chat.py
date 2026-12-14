@@ -95,6 +95,11 @@ async def stream_reply(req: ChatRequest, content: dict[str, Any], settings: Sett
         log.warning("LLM call failed (%s), using offline reply: %s", provider, err)
         if not sent_any:
             yield offline_reply(last_user, content)
+        return
+    if not sent_any:
+        # e.g. Gemini spent its whole token budget thinking (finishReason MAX_TOKENS) or was blocked by safety filters.
+        log.warning("LLM returned no text (%s), using offline reply", provider)
+        yield offline_reply(last_user, content)
 
 
 async def _stream_anthropic(messages: list[dict], content: dict[str, Any], settings: Settings) -> AsyncIterator[str]:

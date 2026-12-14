@@ -139,3 +139,25 @@ def test_chat_falls_back_when_gemini_fails(client, monkeypatch):
     res = client.post("/chat", json={"messages": [{"role": "user", "content": "What's vegan today?"}]})
     assert res.status_code == 200
     assert "Classic sourdough loaf" in res.text
+
+
+def test_chat_falls_back_when_gemini_sends_no_text(client, monkeypatch):
+    import json
+
+    import httpx
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        # Only thinking, then the token limit: no visible text at all.
+        events = [
+            {"candidates": [{"content": {"parts": [{"text": "hmm", "thought": True}]}}]},
+            {"candidates": [{"content": {"parts": []}, "finishReason": "MAX_TOKENS"}]},
+        ]
+        sse = "".join(f"data: {json.dumps(e)}\r\n\r\n" for e in events)
+        return httpx.Response(200, text=sse, headers={"content-type": "text/event-stream"})
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    get_settings.cache_clear()
+    _fake_gemini(monkeypatch, handler)
+    res = client.post("/chat", json={"messages": [{"role": "user", "content": "What's vegan today?"}]})
+    assert res.status_code == 200
+    assert "Classic sourdough loaf" in res.text

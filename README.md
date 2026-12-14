@@ -102,7 +102,7 @@ Set one key in `api/.env`, then restart the API:
 | Part | Suggested host | Notes |
 |---|---|---|
 | `web/` | Vercel or Netlify | Set the env vars from `web/.env.example`. `NEXT_PUBLIC_API_URL` = your API's URL |
-| `api/` | Render, Railway or Fly.io | Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Set `CORS_ORIGINS=["https://your-site"]`. SQLite needs a persistent disk; switch to Postgres for anything bigger |
+| `api/` | Render, Railway or Fly.io | Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"` (so the chat rate limit sees each visitor's IP, not the host's proxy). Set `CORS_ORIGINS=["https://your-site"]`. SQLite needs a persistent disk; switch to Postgres for anything bigger |
 | `studio/` | `npm run deploy` | Hosted free at `https://<SANITY_STUDIO_HOST>.sanity.studio`. After the first deploy, copy the printed `appId` into `SANITY_STUDIO_APP_ID` in `studio/.env` |
 
 ## Project structure
