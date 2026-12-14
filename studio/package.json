@@ -7,7 +7,7 @@
     "dev": "sanity dev",
     "build": "sanity build",
     "deploy": "sanity deploy",
-    "import-seed": "sanity dataset import seed/seed.ndjson production --replace"
+    "import-seed": "sanity dataset import seed/seed.ndjson --dataset production --replace"
   },
   "dependencies": {
     "@sanity/vision": "^7.0.0",
