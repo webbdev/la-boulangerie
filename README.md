@@ -19,7 +19,7 @@ flowchart LR
   Web -->|POST /chat, streamed| API[FastAPI]
   Web -->|POST /orders| API
   API -->|menu + hours as context| Sanity
-  API -->|Messages API| LLM[(Claude)]
+  API -->|streamed reply| LLM[(Gemini or Claude)]
   API --> DB[(SQLite orders)]
 ```
 
@@ -74,9 +74,12 @@ Run all the checks with `npm test` (pytest, ESLint and TypeScript).
 
 ## Turning on the AI assistant
 
-1. Put `ANTHROPIC_API_KEY` in `api/.env`.
-2. Optionally set `CHAT_MODEL`.
-3. Check `http://localhost:8000/health`, which reports `"llm": true` once the key is set.
+Set one key in `api/.env`, then restart the API:
+
+- **Gemini (free tier):** get a key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) (no billing account needed) and set `GEMINI_API_KEY`. Default model `gemini-3.5-flash-lite`; change it with `GEMINI_MODEL`. On the free tier Google may use the chats to improve its products, so use a paid key if that matters for your customers.
+- **Claude:** set `ANTHROPIC_API_KEY` (from console.anthropic.com), and optionally `CHAT_MODEL`. Used only when `GEMINI_API_KEY` is empty.
+
+`http://localhost:8000/health` then reports `"llm": "gemini"` or `"llm": "anthropic"` (`false` with no key).
 
 **How Margot works** (`api/app/chat.py`):
 

@@ -12,6 +12,7 @@ from app.content import load_seed
 def client(tmp_path, monkeypatch):
     # Offline mode: no LLM key, no Sanity, throwaway database.
     monkeypatch.setenv("ANTHROPIC_API_KEY", "")
+    monkeypatch.setenv("GEMINI_API_KEY", "")
     monkeypatch.setenv("SANITY_PROJECT_ID", "")
     monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "test.db"))
     monkeypatch.setenv("ADMIN_TOKEN", "secret")
@@ -83,3 +84,58 @@ def test_prompt_contains_menu_and_rules():
 
 def test_offline_hours():
     assert "Monday to Friday 07:00–19:00" in offline_reply("when do you open?", load_seed())
+
+
+def _fake_gemini(monkeypatch, handler):
+    """Route the Gemini HTTP call to a local handler instead of the network."""
+    import httpx
+
+    import app.chat as chat
+
+    real = httpx.AsyncClient
+    monkeypatch.setattr(chat.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+
+
+def test_chat_streams_gemini_reply(client, monkeypatch):
+    import json
+
+    import httpx
+
+    seen = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["key"] = request.headers.get("x-goog-api-key")
+        seen["url"] = str(request.url)
+        seen["body"] = json.loads(request.content)
+        events = [
+            {"candidates": [{"content": {"parts": [{"text": "thinking…", "thought": True}]}}]},
+            {"candidates": [{"content": {"parts": [{"text": "Bonjour! "}]}}]},
+            {"candidates": [{"content": {"parts": [{"text": "We open at 07:00."}]}, "finishReason": "STOP"}]},
+        ]
+        sse = "".join(f"data: {json.dumps(e)}\r\n\r\n" for e in events)
+        return httpx.Response(200, text=sse, headers={"content-type": "text/event-stream"})
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    get_settings.cache_clear()
+    _fake_gemini(monkeypatch, handler)
+    assert client.get("/health").json()["llm"] == "gemini"
+    body = {"messages": [{"role": "assistant", "content": "Hi!"}, {"role": "user", "content": "When do you open?"}]}
+    res = client.post("/chat", json=body)
+    assert res.status_code == 200
+    assert res.text == "Bonjour! We open at 07:00."
+    assert seen["key"] == "test-key"
+    assert "gemini-3.5-flash-lite:streamGenerateContent" in seen["url"] and "alt=sse" in seen["url"]
+    # Leading assistant turn dropped; roles mapped to Gemini's user/model.
+    assert [c["role"] for c in seen["body"]["contents"]] == ["user"]
+    assert "Margot" in seen["body"]["systemInstruction"]["parts"][0]["text"]
+
+
+def test_chat_falls_back_when_gemini_fails(client, monkeypatch):
+    import httpx
+
+    monkeypatch.setenv("GEMINI_API_KEY", "bad-key")
+    get_settings.cache_clear()
+    _fake_gemini(monkeypatch, lambda request: httpx.Response(400, json={"error": {"message": "API key not valid"}}))
+    res = client.post("/chat", json={"messages": [{"role": "user", "content": "What's vegan today?"}]})
+    assert res.status_code == 200
+    assert "Classic sourdough loaf" in res.text

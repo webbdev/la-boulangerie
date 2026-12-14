@@ -40,7 +40,7 @@ SettingsDep = Annotated[Settings, Depends(get_settings)]
 async def health(settings: SettingsDep) -> dict:
     return {
         "ok": True,
-        "llm": bool(settings.anthropic_api_key),
+        "llm": settings.llm_provider or False,
         "cms": "sanity" if settings.sanity_project_id else "seed",
     }
 

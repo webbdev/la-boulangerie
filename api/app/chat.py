@@ -1,5 +1,6 @@
 """Margot, the chat assistant: prompt building, LLM streaming and an offline fallback."""
 
+import json
 import logging
 import re
 from collections.abc import AsyncIterator
@@ -7,6 +8,7 @@ from datetime import datetime
 from typing import Any, Literal
 from zoneinfo import ZoneInfo
 
+import httpx
 from anthropic import AsyncAnthropic, APIError
 from pydantic import BaseModel, Field
 
@@ -67,31 +69,72 @@ def offline_reply(text: str, content: dict[str, Any]) -> str:
     return "I can help with the menu, allergens, opening hours and pre-orders. Try asking “what's vegan today?”"
 
 
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:streamGenerateContent"
+
+
 async def stream_reply(req: ChatRequest, content: dict[str, Any], settings: Settings) -> AsyncIterator[str]:
-    """Yield the reply as text chunks."""
+    """Yield the reply as text chunks, from Gemini, Claude or the offline rules."""
     last_user = next(m.content for m in reversed(req.messages) if m.role == "user")
-    if not settings.anthropic_api_key:
+    provider = settings.llm_provider
+    if provider is None:
         yield offline_reply(last_user, content)
         return
 
-    # The API needs the conversation to start with a user turn.
+    # Both APIs need the conversation to start with a user turn.
     messages = [m.model_dump() for m in req.messages]
     while messages and messages[0]["role"] != "user":
         messages.pop(0)
 
-    client = AsyncAnthropic(api_key=settings.anthropic_api_key)
+    chunks = _stream_gemini if provider == "gemini" else _stream_anthropic
     sent_any = False
     try:
-        async with client.messages.stream(
-            model=settings.chat_model,
-            max_tokens=settings.chat_max_tokens,
-            system=system_prompt(content),
-            messages=messages,
-        ) as stream:
-            async for text in stream.text_stream:
-                sent_any = True
-                yield text
-    except APIError as err:
-        log.warning("LLM call failed, using offline reply: %s", err)
+        async for text in chunks(messages, content, settings):
+            sent_any = True
+            yield text
+    except (APIError, httpx.HTTPError, ValueError) as err:
+        log.warning("LLM call failed (%s), using offline reply: %s", provider, err)
         if not sent_any:
             yield offline_reply(last_user, content)
+
+
+async def _stream_anthropic(messages: list[dict], content: dict[str, Any], settings: Settings) -> AsyncIterator[str]:
+    client = AsyncAnthropic(api_key=settings.anthropic_api_key)
+    async with client.messages.stream(
+        model=settings.chat_model,
+        max_tokens=settings.chat_max_tokens,
+        system=system_prompt(content),
+        messages=messages,
+    ) as stream:
+        async for text in stream.text_stream:
+            yield text
+
+
+async def _stream_gemini(messages: list[dict], content: dict[str, Any], settings: Settings) -> AsyncIterator[str]:
+    """Gemini REST streaming (server-sent events); the key stays on the server."""
+    body = {
+        "systemInstruction": {"parts": [{"text": system_prompt(content)}]},
+        "contents": [
+            {"role": "model" if m["role"] == "assistant" else "user", "parts": [{"text": m["content"]}]} for m in messages
+        ],
+        # Thinking tokens count towards maxOutputTokens; keep thinking minimal for quick, short answers.
+        "generationConfig": {"maxOutputTokens": settings.gemini_max_tokens, "thinkingConfig": {"thinkingLevel": "minimal"}},
+    }
+    async with httpx.AsyncClient(timeout=httpx.Timeout(30, connect=5)) as client:
+        async with client.stream(
+            "POST",
+            GEMINI_URL.format(model=settings.gemini_model),
+            params={"alt": "sse"},
+            headers={"x-goog-api-key": settings.gemini_api_key},
+            json=body,
+        ) as res:
+            if res.status_code != 200:
+                detail = (await res.aread()).decode(errors="replace")[:300]
+                raise httpx.HTTPStatusError(f"Gemini {res.status_code}: {detail}", request=res.request, response=res)
+            async for line in res.aiter_lines():
+                if not line.startswith("data:"):
+                    continue
+                chunk = json.loads(line[5:])
+                for cand in chunk.get("candidates") or []:
+                    for part in (cand.get("content") or {}).get("parts") or []:
+                        if part.get("text") and not part.get("thought"):
+                            yield part["text"]
