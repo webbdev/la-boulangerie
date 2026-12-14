@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { AnchorScroll } from "@/components/AnchorScroll";
 import { ChatWidget } from "@/components/ChatWidget";
 import { getContent } from "@/lib/content";
 
@@ -33,6 +34,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <Header settings={settings} />
         <main>{children}</main>
         <Footer settings={settings} />
+        <AnchorScroll />
         <Suspense>
           <ChatWidget name={settings.name} />
         </Suspense>
