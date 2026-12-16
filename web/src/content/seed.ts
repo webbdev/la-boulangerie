@@ -12,7 +12,7 @@ export const seed: Content = {
     tagline: "Neighbourhood bakery & coffee",
     address: "14 Wheatsheaf Lane, London E8 2AB",
     phone: "020 7946 0321",
-    email: "hello@laboulangerie.com",
+    email: "hello@laboulangerie.example",
     weekdayHours: { open: "07:00", close: "19:00" },
     weekendHours: { open: "08:00", close: "18:00" },
     policies:
