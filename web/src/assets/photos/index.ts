@@ -1,8 +1,8 @@
 // Default photos, shown until the editor uploads their own in Sanity. Sources and licences: CREDITS.md
 import aboutBreadShelves from "./about-bread-shelves.jpg";
-import galleryBaguettes from "./gallery-baguettes.jpg";
-import galleryCroissantLatte from "./gallery-croissant-latte.jpg";
+import galleryCinnamonBuns from "./gallery-cinnamon-buns.jpg";
 import galleryCroissantTray from "./gallery-croissant-tray.jpg";
+import galleryCroissantsCappuccino from "./gallery-croissants-cappuccino.jpg";
 import galleryPastryBasket from "./gallery-pastry-basket.jpg";
 import heroMarketLoaves from "./hero-market-loaves.jpg";
 import offerSourdough from "./offer-sourdough.jpg";
@@ -21,8 +21,8 @@ export const photos = {
   ],
   gallery: [
     { src: galleryCroissantTray, alt: "A tray of golden croissants" },
-    { src: galleryBaguettes, alt: "Épi baguettes on a dark worktop" },
     { src: galleryPastryBasket, alt: "A basket of croissants and pains au chocolat" },
-    { src: galleryCroissantLatte, alt: "A butter croissant and a latte" },
+    { src: galleryCinnamonBuns, alt: "A basket of sugar-dusted cinnamon swirls" },
+    { src: galleryCroissantsCappuccino, alt: "Cream- and jam-filled croissants beside a cappuccino" },
   ],
 };

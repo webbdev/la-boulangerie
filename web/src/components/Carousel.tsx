@@ -10,20 +10,30 @@ type Props = {
   trackClassName?: string;
 };
 
-/** Native scroll-snap carousel with Previous/Next buttons and arrow-key support. Wraps around at the ends. */
+/** Native scroll-snap carousel with Previous/Next buttons and arrow-key support. Steps one slide at a time and wraps around at the ends. */
 export function Carousel({ label, children, variant = "square", trackClassName = "" }: Props) {
   const track = useRef<HTMLDivElement>(null);
 
   const go = (dir: 1 | -1) => {
     const t = track.current;
-    if (!t?.firstElementChild) return;
-    const gap = parseFloat(getComputedStyle(t).columnGap) || 0;
-    const step = t.firstElementChild.getBoundingClientRect().width + gap;
+    const slides = t ? (Array.from(t.children) as HTMLElement[]) : [];
+    if (!t || !slides.length) return;
+    // Work in slides, not pixel steps: find the slide nearest the middle, then move to its neighbour.
+    // Pixel steps drift from the snap points (side padding, centred slides), which skipped the last slide.
+    const box = t.getBoundingClientRect();
+    const middle = box.left + t.clientWidth / 2;
+    const centreOf = (el: HTMLElement) => {
+      const r = el.getBoundingClientRect();
+      return r.left + r.width / 2;
+    };
+    let current = 0;
+    slides.forEach((el, i) => {
+      if (Math.abs(centreOf(el) - middle) < Math.abs(centreOf(slides[current]) - middle)) current = i;
+    });
+    const next = (current + dir + slides.length) % slides.length; // wraps around at both ends
     const max = t.scrollWidth - t.clientWidth;
-    let x = t.scrollLeft + dir * step;
-    if (x > max + 4) x = 0;
-    if (x < -4) x = max;
-    t.scrollTo({ left: x, behavior: "smooth" });
+    const left = t.scrollLeft + centreOf(slides[next]) - middle;
+    t.scrollTo({ left: Math.min(Math.max(left, 0), max), behavior: "smooth" });
   };
 
   const arrow =
