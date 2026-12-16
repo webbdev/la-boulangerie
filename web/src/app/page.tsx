@@ -14,7 +14,7 @@ export default async function Home() {
   return (
     <>
       {/* Hero */}
-      <section id="top" className="band bg-terra pb-[max(5vw,16px)] text-on">
+      <section id="top" className="band bg-terra pb-[max(5vw,16px)] text-on max-sm:pt-9">
         <div className="wrap">
           <h1 className="max-w-[9.5em] text-[clamp(36px,7vw,100px)] leading-[1.1] min-[901px]:leading-[1.05]">{home.heroTitle}</h1>
           <div className="mt-7 mb-[clamp(40px,6vw,80px)] flex flex-wrap items-end justify-between gap-6">
