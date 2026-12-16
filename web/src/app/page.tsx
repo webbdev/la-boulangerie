@@ -91,7 +91,7 @@ export default async function Home() {
       <section aria-label="Special offers" className="band">
         <div className="wrap grid items-center md:grid-cols-12">
           <div className="relative aspect-[3/2] overflow-clip md:col-[4/13] md:row-1">
-            <div className="scroll-slide absolute inset-0">
+            <div className="scroll-zoom absolute inset-0">
               <Picture image={home.offerImage} alt="Seasonal bakes" width={1400} sizes="(min-width: 768px) 75vw, 100vw" fallback={photos.offer} />
             </div>
           </div>
