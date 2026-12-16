@@ -40,7 +40,7 @@ export const seed: Content = {
     reviewsLede: "What our neighbours say about La Boulangerie.",
     contactTitle: "Contact us",
     contactText:
-      "Reserve whole loaves and celebration cakes by 20:00 and collect them from 07:00 the next morning. Questions? Ask Margot, our assistant, bottom right.",
+      "Pre-order whole loaves and celebration cakes by phone or email before 20:00 and collect them from 07:00 the next morning. Questions? Ask Margot, our assistant, bottom right.",
   },
   menu: [
     {

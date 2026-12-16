@@ -2,14 +2,12 @@ import Link from "next/link";
 import { photos } from "@/assets/photos";
 import { Carousel } from "@/components/Carousel";
 import { OpenNow } from "@/components/OpenNow";
-import { OrderForm } from "@/components/OrderForm";
 import { Picture } from "@/components/Picture";
 import { DoughTexture } from "@/components/illustrations";
-import { getContent, gbp } from "@/lib/content";
+import { getContent } from "@/lib/content";
 
 export default async function Home() {
-  const { settings, home, menu, reviews } = await getContent();
-  const orderItems = menu.flatMap((c) => c.items).filter((i) => i.price != null).map((i) => `${i.name} · ${gbp(i.price!)}`);
+  const { settings, home, reviews } = await getContent();
   const specials = home.specialsImages?.length ? home.specialsImages : null;
   const gallery = home.galleryImages?.length ? home.galleryImages : null;
 
@@ -170,7 +168,17 @@ export default async function Home() {
             <h2 className="h-section mb-6">{home.contactTitle}</h2>
             <p className="m-0 text-[19px]">{home.contactText}</p>
           </div>
-          <OrderForm items={orderItems} />
+          <div className="flex flex-col items-start gap-4">
+            <p className="m-0 text-[19px]">
+              Call or email us to pre-order. We&rsquo;ll confirm your order and pickup time.
+            </p>
+            <a href={`tel:${settings.phone.replace(/\s/g, "")}`} className="pill pill-solid">
+              Call {settings.phone}
+            </a>
+            <a href={`mailto:${settings.email}?subject=Pre-order`} className="pill pill-line">
+              Email {settings.email}
+            </a>
+          </div>
         </div>
       </section>
     </>

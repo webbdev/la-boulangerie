@@ -110,7 +110,7 @@ Set one key in `api/.env`, then restart the API:
 ```
 web/src/
   app/               layout, home page, /menu, /api/revalidate
-  components/        Header, MobileMenu (drawer), Footer, Carousel, OrderForm, ChatWidget, OpenNow…
+  components/        Header, MobileMenu (drawer), Footer, Carousel, ChatWidget, OpenNow…
   assets/photos/     default photos used until real ones are uploaded (credits in CREDITS.md)
   content/seed.ts    sample content and fallback values
   lib/               Sanity client, cached content loader, types

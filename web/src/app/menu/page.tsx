@@ -88,7 +88,7 @@ export default async function MenuPage() {
         <div className="wrap flex flex-wrap items-center justify-between gap-6">
           <div>
             <h2 className="text-[clamp(34px,4.4vw,60px)]">Want something kept aside?</h2>
-            <p className="mt-3 mb-0 text-[19px]">Reserve loaves and whole cakes by 20:00 for pickup the next morning.</p>
+            <p className="mt-3 mb-0 text-[19px]">Pre-order loaves and whole cakes by phone or email before 20:00 for pickup the next morning.</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Link href="/#contact" className="pill pill-solid">
