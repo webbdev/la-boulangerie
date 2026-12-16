@@ -103,8 +103,8 @@ export const seed: Content = {
   ],
   // Placeholders only: real reviews come from Sanity.
   reviews: [
-    { name: "Reviewer name", quote: "A short quote from a real customer review appears here." },
-    { name: "Reviewer name", quote: "Add reviews in Sanity Studio and they fill these rows automatically." },
-    { name: "Reviewer name", quote: "Keep each quote to one or two sentences so the layout stays calm." },
+    { name: "Anna", quote: "A short quote from a real customer review appears here." },
+    { name: "John", quote: "Add reviews in Sanity Studio and they fill these rows automatically." },
+    { name: "Sophie", quote: "Keep each quote to one or two sentences so the layout stays calm." },
   ],
 };
