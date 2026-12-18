@@ -14,5 +14,7 @@ Free to use under the [Unsplash License](https://unsplash.com/license); credit i
 |---|---|
 | `special-pastry-board.jpg`, `special-croissant.jpg`, `special-knot-buns.jpg` | Three of: [1](https://unsplash.com/photos/hXuCMwzsUJk), [2](https://unsplash.com/photos/zOliwDYxxDg), [3](https://unsplash.com/photos/oGUN-XyymPU), [4](https://unsplash.com/photos/wp3yOyh0xB4), [5](https://unsplash.com/photos/Q1f9Bssx4sk) |
 | `gallery-croissant-tray.jpg`, `gallery-pastry-basket.jpg` | [1](https://unsplash.com/photos/sqkXyyj4WdE), [2](https://unsplash.com/photos/_ZrT9thWCxU) |
-| `hero-market-loaves.jpg` | Source link to be added |
-| `about-bakery-counter.jpg`, `gallery-cinnamon-buns.jpg`, `gallery-croissants-cappuccino.jpg` | Source links to be added |
+| `hero-market-loaves.jpg` | [Photo by Jason Leung](https://unsplash.com/photos/qE7ppzPwsog) |
+| `about-bakery-counter.jpg` | [Photo by Caroline Badran](https://unsplash.com/photos/bMKifXw1ih4) |
+| `gallery-cinnamon-buns.jpg` | [Photo by Josh Withers](https://unsplash.com/photos/-fPAW8OmeNk) |
+| `gallery-croissants-cappuccino.jpg` | [Photo by Andrea Riezzo](https://unsplash.com/photos/Xt8ARul4H8o) |
