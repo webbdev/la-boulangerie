@@ -20,6 +20,11 @@ const ccBy = [
 const unsplash = [
   { what: "Hero", author: "Jason Leung", url: "https://unsplash.com/photos/qE7ppzPwsog" },
   { what: "About", author: "Caroline Badran", url: "https://unsplash.com/photos/bMKifXw1ih4" },
+  { what: "Specials (croissant)", author: "Bundo Kim", url: "https://unsplash.com/photos/Q1f9Bssx4sk" },
+  { what: "Specials (pastry board)", author: "Ellie Ellien", url: "https://unsplash.com/photos/hXuCMwzsUJk" },
+  { what: "Specials (knot buns)", author: "Oscar Nord", url: "https://unsplash.com/photos/zOliwDYxxDg" },
+  { what: "Gallery (croissant tray)", author: "Conor Brown", url: "https://unsplash.com/photos/sqkXyyj4WdE" },
+  { what: "Gallery (pastry basket)", author: "Richard Heinen", url: "https://unsplash.com/photos/_ZrT9thWCxU" },
   { what: "Gallery (cinnamon swirls)", author: "Josh Withers", url: "https://unsplash.com/photos/-fPAW8OmeNk" },
   { what: "Gallery (filled croissants)", author: "Andrea Riezzo", url: "https://unsplash.com/photos/Xt8ARul4H8o" },
 ];
