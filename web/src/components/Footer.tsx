@@ -44,6 +44,9 @@ export function Footer({ settings }: { settings: SiteSettings }) {
                 {t}
               </Link>
             ))}
+            <Link href="/credits" className="no-underline hover:underline">
+              Photo credits
+            </Link>
           </div>
           <div className={`${cell} bg-terra-dark text-on`}>
             <div className="mb-14 flex gap-3.5">

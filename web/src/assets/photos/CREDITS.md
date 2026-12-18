@@ -1,6 +1,6 @@
 # Photo credits
 
-Default photos shown until real ones are uploaded in Sanity. They come from [Wikimedia Commons](https://commons.wikimedia.org) and [Unsplash](https://unsplash.com) and were cropped and resized for the site. Photos under CC BY or CC BY-SA need this credit kept wherever they are used; the cropped versions of CC BY-SA photos are shared under the same licence.
+Default photos shown until real ones are uploaded in Sanity. They come from [Wikimedia Commons](https://commons.wikimedia.org) and [Unsplash](https://unsplash.com) and were cropped and resized for the site. Photos under CC BY or CC BY-SA need this credit kept wherever they are used, so they are also credited on the site's /credits page (src/app/credits/page.tsx), linked from the footer; the cropped versions of CC BY-SA photos are shared under the same licence.
 
 | File | Photo | Author | Licence |
 |---|---|---|---|
