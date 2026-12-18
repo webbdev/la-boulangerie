@@ -4,7 +4,6 @@ Default photos shown until real ones are uploaded in Sanity. They come from [Wik
 
 | File | Photo | Author | Licence |
 |---|---|---|---|
-| `about-bread-shelves.jpg` | [Bread at a Massachusetts bakery.jpg](https://commons.wikimedia.org/wiki/File:Bread_at_a_Massachusetts_bakery.jpg) | Kurt Kaiser | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | `offer-sourdough.jpg` | [Sourdough Bread Loaf.jpg](https://commons.wikimedia.org/wiki/File:Sourdough_Bread_Loaf.jpg) | Agelaia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
 
 ## From Unsplash
@@ -16,4 +15,4 @@ Free to use under the [Unsplash License](https://unsplash.com/license); credit i
 | `special-pastry-board.jpg`, `special-croissant.jpg`, `special-knot-buns.jpg` | Three of: [1](https://unsplash.com/photos/hXuCMwzsUJk), [2](https://unsplash.com/photos/zOliwDYxxDg), [3](https://unsplash.com/photos/oGUN-XyymPU), [4](https://unsplash.com/photos/wp3yOyh0xB4), [5](https://unsplash.com/photos/Q1f9Bssx4sk) |
 | `gallery-croissant-tray.jpg`, `gallery-pastry-basket.jpg` | [1](https://unsplash.com/photos/sqkXyyj4WdE), [2](https://unsplash.com/photos/_ZrT9thWCxU) |
 | `hero-market-loaves.jpg` | Source link to be added |
-| `gallery-cinnamon-buns.jpg`, `gallery-croissants-cappuccino.jpg` | Source links to be added |
+| `about-bakery-counter.jpg`, `gallery-cinnamon-buns.jpg`, `gallery-croissants-cappuccino.jpg` | Source links to be added |
