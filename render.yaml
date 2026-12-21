@@ -3,7 +3,7 @@
 # once (sync: false keeps it out of this file).
 services:
   - type: web
-    name: la-boulangerie-api
+    name: la-boulangerie
     runtime: python
     plan: free
     rootDir: api
