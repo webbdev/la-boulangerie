@@ -2,11 +2,13 @@
 
 A website for a neighbourhood bakery and coffee shop. It has editable content and an AI chat assistant, Margot, who answers questions about the menu.
 
+**Live site:** [la-boulangerie.netlify.app](https://la-boulangerie.netlify.app/)
+
 | Folder | Stack | What it does |
 |---|---|---|
-| [`web/`](web) | Next.js 16 (App Router, Cache Components), TypeScript, Tailwind CSS 4 | The home page and the menu page: responsive, with a slide-in mobile menu, a pre-order form and the chat widget |
+| [`web/`](web) | Next.js 16 (App Router, Cache Components), TypeScript, Tailwind CSS 4 | The home page and the menu page: responsive, with a slide-in mobile menu, call and email buttons for pre-orders, and the chat widget |
 | [`studio/`](studio) | Sanity Studio 7 | Where the owner edits text, menu items, prices, opening hours, reviews and photos |
-| [`api/`](api) | FastAPI, Python 3.11+ | `POST /chat` streams the assistant's replies from an LLM; `POST /orders` stores pre-orders in SQLite |
+| [`api/`](api) | FastAPI, Python 3.11+ | `POST /chat` streams the assistant's replies from an LLM |
 
 ```mermaid
 flowchart LR
@@ -17,10 +19,8 @@ flowchart LR
   Revalidate --> Web
   Visitor([Visitor]) --> Web
   Web -->|POST /chat, streamed| API[FastAPI]
-  Web -->|POST /orders| API
   API -->|menu + hours as context| Sanity
   API -->|streamed reply| LLM[(Gemini or Claude)]
-  API --> DB[(SQLite orders)]
 ```
 
 Everything runs **without any accounts or keys**. With no setup:
@@ -86,32 +86,29 @@ Set one key in `api/.env`, then restart the API:
 - **Context:** the menu, hours and policies are fetched from Sanity, cached for 5 minutes, and turned into a short plain-text block of facts in the system prompt. She is told to answer only from those facts and to send allergy questions to staff.
 - **Streaming:** replies stream as plain text, and the widget renders them as they arrive.
 - **Fallback:** if the LLM call fails, or there is no key, she gives rule-based answers instead.
-- **Limits:** messages are length-limited and the API allows 10 messages per minute per IP. Orders are checked against the live menu.
+- **Limits:** messages are length-limited and the API allows 10 messages per minute per IP.
 
-## Orders
+## Pre-orders
 
-- The form on the home page posts to `POST /orders`.
-- **Validation:** the item must be on the current menu, the date must be between tomorrow and 30 days ahead, and the phone number must look valid.
-- **Staff view:** set `ADMIN_TOKEN` in `api/.env`, then list orders with:
-  ```bash
-  curl -H "Authorization: Bearer $ADMIN_TOKEN" http://localhost:8000/orders
-  ```
+Customers pre-order by phone or email: the home page's contact section has call and email buttons, using the phone number and email from **Site settings**. Margot gives the same details when asked about pre-orders.
+
+The API still has a `POST /orders` endpoint (`api/app/orders.py`, stored in SQLite), but the website no longer uses it.
 
 ## Deploying
 
 | Part | Suggested host | Notes |
 |---|---|---|
-| `web/` | Vercel or Netlify | Set the env vars from `web/.env.example`. `NEXT_PUBLIC_API_URL` = your API's URL |
-| `api/` | Render, Railway or Fly.io | Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"` (so the chat rate limit sees each visitor's IP, not the host's proxy). Set `CORS_ORIGINS=["https://your-site"]`. SQLite needs a persistent disk; switch to Postgres for anything bigger |
+| `web/` | Netlify (or Vercel) | `web/netlify.toml` is included: set the base directory to `web`. Set the env vars from `web/.env.example`; `NEXT_PUBLIC_API_URL` = your API's URL |
+| `api/` | Render, Railway or Fly.io | Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"` (so the chat rate limit sees each visitor's IP, not the host's proxy). Set `CORS_ORIGINS=["https://your-site"]`. |
 | `studio/` | `npm run deploy` | Hosted free at `https://<SANITY_STUDIO_HOST>.sanity.studio`. After the first deploy, copy the printed `appId` into `SANITY_STUDIO_APP_ID` in `studio/.env` |
 
 ## Project structure
 
 ```
 web/src/
-  app/               layout, home page, /menu, /api/revalidate
+  app/               layout, home page, /menu, /credits, /api/revalidate
   components/        Header, MobileMenu (drawer), Footer, Carousel, ChatWidget, OpenNow…
-  assets/photos/     default photos used until real ones are uploaded (credits in CREDITS.md)
+  assets/photos/     default photos used until real ones are uploaded (credits in CREDITS.md and on /credits)
   content/seed.ts    sample content and fallback values
   lib/               Sanity client, cached content loader, types
 studio/
@@ -121,7 +118,7 @@ api/
   app/main.py        routes
   app/chat.py        prompt, streaming, offline fallback
   app/content.py     Sanity fetch + cache
-  app/orders.py      validation + SQLite
+  app/orders.py      order endpoint (not used by the site)
   tests/             pytest
 ```
 
