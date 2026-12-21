@@ -1,5 +1,6 @@
 """Margot, the chat assistant: prompt building, LLM streaming and an offline fallback."""
 
+import asyncio
 import json
 import logging
 import re
@@ -77,6 +78,14 @@ def offline_reply(text: str, content: dict[str, Any]) -> str:
 
 
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:streamGenerateContent"
+GEMINI_ATTEMPTS = 3
+GEMINI_RETRY_STATUSES = {429, 500, 502, 503, 504}  # overloaded or temporarily unavailable
+
+
+class GeminiError(Exception):
+    def __init__(self, message: str, retry: bool):
+        super().__init__(message)
+        self.retry = retry
 
 
 async def stream_reply(req: ChatRequest, content: dict[str, Any], settings: Settings) -> AsyncIterator[str]:
@@ -92,21 +101,88 @@ async def stream_reply(req: ChatRequest, content: dict[str, Any], settings: Sett
     while messages and messages[0]["role"] != "user":
         messages.pop(0)
 
-    chunks = _stream_gemini if provider == "gemini" else _stream_anthropic
+    if provider == "gemini":
+        reply = await _gemini_reply_with_retries(messages, content, settings)
+        yield reply or offline_reply(last_user, content)
+        return
+
     sent_any = False
     try:
-        async for text in chunks(messages, content, settings):
+        async for text in _stream_anthropic(messages, content, settings):
             sent_any = True
             yield text
     except (APIError, httpx.HTTPError, ValueError) as err:
-        log.warning("LLM call failed (%s), using offline reply: %s", provider, err)
+        log.warning("LLM call failed (anthropic), using offline reply: %s", err)
         if not sent_any:
             yield offline_reply(last_user, content)
         return
     if not sent_any:
-        # e.g. Gemini spent its whole token budget thinking (finishReason MAX_TOKENS) or was blocked by safety filters.
-        log.warning("LLM returned no text (%s), using offline reply", provider)
+        log.warning("LLM returned no text (anthropic), using offline reply")
         yield offline_reply(last_user, content)
+
+
+async def _gemini_reply_with_retries(messages: list[dict], content: dict[str, Any], settings: Settings) -> str | None:
+    """The complete Gemini reply, or None if every attempt failed.
+
+    The reply is collected in full before anything is sent, so a stream that breaks
+    halfway (or a 503 when Gemini is overloaded) is retried instead of reaching the
+    customer as half a sentence. Replies are short, so this adds well under a second.
+    """
+    for attempt in range(1, GEMINI_ATTEMPTS + 1):
+        try:
+            return await _gemini_reply(messages, content, settings)
+        except (GeminiError, httpx.TransportError, ValueError) as err:
+            retry = getattr(err, "retry", True) and attempt < GEMINI_ATTEMPTS
+            log.warning("Gemini attempt %d failed (%s): %s", attempt, "retrying" if retry else "using offline reply", err)
+            if not retry:
+                return None
+            await asyncio.sleep(0.5 * 2 ** (attempt - 1))
+    return None
+
+
+async def _gemini_reply(messages: list[dict], content: dict[str, Any], settings: Settings) -> str:
+    """Gemini REST streaming (server-sent events); the key stays on the server."""
+    body = {
+        "systemInstruction": {"parts": [{"text": system_prompt(content)}]},
+        "contents": [
+            {"role": "model" if m["role"] == "assistant" else "user", "parts": [{"text": m["content"]}]} for m in messages
+        ],
+        # Thinking tokens count towards maxOutputTokens; keep thinking minimal for quick, short answers.
+        "generationConfig": {"maxOutputTokens": settings.gemini_max_tokens, "thinkingConfig": {"thinkingLevel": "minimal"}},
+    }
+    parts: list[str] = []
+    finish = None
+    async with httpx.AsyncClient(timeout=httpx.Timeout(30, connect=5)) as client:
+        async with client.stream(
+            "POST",
+            GEMINI_URL.format(model=settings.gemini_model),
+            params={"alt": "sse"},
+            headers={"x-goog-api-key": settings.gemini_api_key},
+            json=body,
+        ) as res:
+            if res.status_code != 200:
+                detail = (await res.aread()).decode(errors="replace")[:300]
+                raise GeminiError(f"Gemini {res.status_code}: {detail}", retry=res.status_code in GEMINI_RETRY_STATUSES)
+            async for line in res.aiter_lines():
+                if not line.startswith("data:"):
+                    continue
+                chunk = json.loads(line[5:])
+                if "error" in chunk:  # e.g. overloaded partway through the stream
+                    raise GeminiError(f"Gemini error mid-stream: {chunk['error']}", retry=True)
+                for cand in chunk.get("candidates") or []:
+                    for part in (cand.get("content") or {}).get("parts") or []:
+                        if part.get("text") and not part.get("thought"):
+                            parts.append(part["text"])
+                    finish = cand.get("finishReason") or finish
+    text = "".join(parts).strip()
+    if finish is None:
+        raise GeminiError(f"Gemini stream ended early after {len(text)} characters", retry=True)
+    if finish == "MAX_TOKENS" and text:
+        return text  # long but usable
+    if finish != "STOP" or not text:
+        # e.g. the whole token budget went on thinking, or a safety block: retrying won't help.
+        raise GeminiError(f"Gemini finished with {finish} and {len(text)} characters", retry=False)
+    return text
 
 
 async def _stream_anthropic(messages: list[dict], content: dict[str, Any], settings: Settings) -> AsyncIterator[str]:
@@ -119,34 +195,3 @@ async def _stream_anthropic(messages: list[dict], content: dict[str, Any], setti
     ) as stream:
         async for text in stream.text_stream:
             yield text
-
-
-async def _stream_gemini(messages: list[dict], content: dict[str, Any], settings: Settings) -> AsyncIterator[str]:
-    """Gemini REST streaming (server-sent events); the key stays on the server."""
-    body = {
-        "systemInstruction": {"parts": [{"text": system_prompt(content)}]},
-        "contents": [
-            {"role": "model" if m["role"] == "assistant" else "user", "parts": [{"text": m["content"]}]} for m in messages
-        ],
-        # Thinking tokens count towards maxOutputTokens; keep thinking minimal for quick, short answers.
-        "generationConfig": {"maxOutputTokens": settings.gemini_max_tokens, "thinkingConfig": {"thinkingLevel": "minimal"}},
-    }
-    async with httpx.AsyncClient(timeout=httpx.Timeout(30, connect=5)) as client:
-        async with client.stream(
-            "POST",
-            GEMINI_URL.format(model=settings.gemini_model),
-            params={"alt": "sse"},
-            headers={"x-goog-api-key": settings.gemini_api_key},
-            json=body,
-        ) as res:
-            if res.status_code != 200:
-                detail = (await res.aread()).decode(errors="replace")[:300]
-                raise httpx.HTTPStatusError(f"Gemini {res.status_code}: {detail}", request=res.request, response=res)
-            async for line in res.aiter_lines():
-                if not line.startswith("data:"):
-                    continue
-                chunk = json.loads(line[5:])
-                for cand in chunk.get("candidates") or []:
-                    for part in (cand.get("content") or {}).get("parts") or []:
-                        if part.get("text") and not part.get("thought"):
-                            yield part["text"]

@@ -84,8 +84,8 @@ Set one key in `api/.env`, then restart the API:
 **How Margot works** (`api/app/chat.py`):
 
 - **Context:** the menu, hours and policies are fetched from Sanity, cached for 5 minutes, and turned into a short plain-text block of facts in the system prompt. She is told to answer only from those facts and to send allergy questions to staff.
-- **Streaming:** replies stream as plain text, and the widget renders them as they arrive.
-- **Fallback:** if the LLM call fails, or there is no key, she gives rule-based answers instead.
+- **Streaming:** replies stream as plain text, and the widget renders them as they arrive. With Gemini, the API first collects the whole reply (about a second) and sends it once Gemini says it's finished. A stream that breaks partway, or a 503 when Gemini is overloaded, is retried up to 3 times instead of reaching the customer as half a sentence.
+- **Fallback:** if the LLM call still fails, or there is no key, she gives rule-based answers instead.
 - **Limits:** messages are length-limited and the API allows 10 messages per minute per IP.
 
 ### Evals

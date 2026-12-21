@@ -128,3 +128,65 @@ def test_chat_falls_back_when_gemini_sends_no_text(client, monkeypatch):
     res = client.post("/chat", json={"messages": [{"role": "user", "content": "What's vegan today?"}]})
     assert res.status_code == 200
     assert "Classic sourdough loaf" in res.text
+
+
+def _sse(*events) -> str:
+    import json
+
+    return "".join(f"data: {json.dumps(e)}\r\n\r\n" for e in events)
+
+
+def _gemini_sequence(monkeypatch, responses):
+    """Serve the given Gemini responses in turn and count the calls; no real waiting between retries."""
+    import httpx
+
+    import app.chat as chat
+
+    calls = []
+
+    async def no_sleep(_):
+        return None
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        status, text = responses[min(len(calls), len(responses)) - 1]
+        return httpx.Response(status, text=text, headers={"content-type": "text/event-stream"})
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    get_settings.cache_clear()
+    monkeypatch.setattr(chat.asyncio, "sleep", no_sleep)
+    _fake_gemini(monkeypatch, handler)
+    return calls
+
+
+DONE = _sse({"candidates": [{"content": {"parts": [{"text": "We open at 07:00."}]}, "finishReason": "STOP"}]})
+CUT = _sse({"candidates": [{"content": {"parts": [{"text": "We do"}]}}]})  # no finishReason: stream broke
+
+
+def test_gemini_retries_when_overloaded(client, monkeypatch):
+    calls = _gemini_sequence(monkeypatch, [(503, '{"error": {"message": "overloaded"}}'), (200, DONE)])
+    res = client.post("/chat", json={"messages": [{"role": "user", "content": "When do you open?"}]})
+    assert res.text == "We open at 07:00."
+    assert len(calls) == 2
+
+
+def test_gemini_cut_off_stream_is_retried_not_sent(client, monkeypatch):
+    error_midway = _sse({"candidates": [{"content": {"parts": [{"text": "Hello"}]}}]}, {"error": {"code": 503}})
+    calls = _gemini_sequence(monkeypatch, [(200, CUT), (200, error_midway), (200, DONE)])
+    res = client.post("/chat", json={"messages": [{"role": "user", "content": "When do you open?"}]})
+    assert res.text == "We open at 07:00."
+    assert len(calls) == 3
+
+
+def test_gemini_gives_up_after_three_attempts(client, monkeypatch):
+    calls = _gemini_sequence(monkeypatch, [(200, CUT)])
+    res = client.post("/chat", json={"messages": [{"role": "user", "content": "What's vegan today?"}]})
+    assert "Classic sourdough loaf" in res.text  # offline reply, not "We do"
+    assert len(calls) == 3
+
+
+def test_gemini_bad_key_is_not_retried(client, monkeypatch):
+    calls = _gemini_sequence(monkeypatch, [(400, '{"error": {"message": "API key not valid"}}')])
+    res = client.post("/chat", json={"messages": [{"role": "user", "content": "What's vegan today?"}]})
+    assert "Classic sourdough loaf" in res.text
+    assert len(calls) == 1
