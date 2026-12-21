@@ -13,7 +13,7 @@ services:
     healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
-        value: 3.13.18
+        value: 3.13.17
       - key: GEMINI_API_KEY
         sync: false
       - key: SANITY_PROJECT_ID
