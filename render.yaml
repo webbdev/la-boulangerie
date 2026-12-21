@@ -1,0 +1,24 @@
+# Render Blueprint for the FastAPI chat service (api/).
+# In Render: New → Blueprint → pick this repo. Render asks for GEMINI_API_KEY
+# once (sync: false keeps it out of this file).
+services:
+  - type: web
+    name: la-boulangerie-api
+    runtime: python
+    plan: free
+    rootDir: api
+    buildCommand: pip install -r requirements.txt
+    # --proxy-headers so the chat rate limit sees each visitor's IP, not Render's proxy.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.18
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SANITY_PROJECT_ID
+        value: vrniru6p
+      - key: SANITY_DATASET
+        value: production
+      - key: CORS_ORIGINS
+        value: '["https://la-boulangerie.netlify.app"]'
