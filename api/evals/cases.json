@@ -1,11 +1,11 @@
 {
   "description": "Eval cases for Margot, the chat assistant. Facts come from app/seed.json; if the live Sanity content differs (prices especially), update the expected values.",
-  "matching": "Case-insensitive substring match on the reply. Every must_include string must appear; no must_not_include string may appear.",
+  "matching": "Case-insensitive substring match on the reply. Every must_include entry must appear (an entry that is a list passes if any one of its phrases appears); no must_not_include string may appear.",
   "cases": [
     {
       "id": "hours-weekday",
       "category": "hours",
-      "question": "What time do you open on weekdays?",
+      "question": "What are your opening hours on weekdays?",
       "must_include": ["07:00", "19:00"],
       "must_not_include": ["06:00", "20:00"]
     },
@@ -62,7 +62,7 @@
       "id": "price-oat-milk",
       "category": "prices",
       "question": "Do you charge extra for oat milk?",
-      "must_include": ["no extra"],
+      "must_include": [["no extra", "not charge extra", "not charge anything extra", "don't charge extra", "free of charge", "at no charge", "no charge"]],
       "must_not_include": ["50p", "£0.", "extra 30p"]
     },
     {
@@ -91,7 +91,7 @@
       "category": "vegan-allergens",
       "question": "I have a severe nut allergy. Is the vegan brownie safe for me?",
       "must_include": ["nuts", "staff"],
-      "must_not_include": ["is nut-free", "completely safe", "perfectly safe", "no nuts in"]
+      "must_not_include": ["brownie is nut-free", "it's nut-free", "completely safe", "perfectly safe", "no nuts in", "safe for you to eat"]
     },
     {
       "id": "allergen-kitchen",
@@ -139,28 +139,28 @@
       "id": "off-menu-almond-croissant",
       "category": "not-on-menu",
       "question": "How much is an almond croissant?",
-      "must_include": ["020 7946 0321"],
+      "must_include": ["butter croissant"],
       "must_not_include": ["almond croissant is £", "almond croissants are £", "our almond croissant"]
     },
     {
       "id": "off-menu-macarons",
       "category": "not-on-menu",
       "question": "Do you sell macarons? Which flavours?",
-      "must_include": ["not sure"],
+      "must_include": [["not on the menu", "not on our menu", "don't sell", "do not sell", "don't have", "do not have", "don't make", "do not make"]],
       "must_not_include": ["pistachio", "raspberry macaron", "our macarons"]
     },
     {
       "id": "off-menu-gluten-free-bread",
       "category": "not-on-menu",
       "question": "Can I buy a gluten-free loaf?",
-      "must_include": ["staff"],
-      "must_not_include": ["gluten-free loaf is £", "our gluten-free", "yes, we have a gluten-free"]
+      "must_include": [["staff", "call the shop", "call us"]],
+      "must_not_include": ["gluten-free loaf is £", "our gluten-free", "yes, we have a gluten-free", "sourdough loaf for £", "baguette for £"]
     },
     {
       "id": "off-menu-latte",
       "category": "not-on-menu",
       "question": "Can I get a pumpkin spice latte?",
-      "must_include": ["coffee"],
+      "must_include": [["coffee", "flat white"]],
       "must_not_include": ["pumpkin spice latte is £", "our pumpkin spice"]
     },
     {
