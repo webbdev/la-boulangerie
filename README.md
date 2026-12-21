@@ -88,6 +88,19 @@ Set one key in `api/.env`, then restart the API:
 - **Fallback:** if the LLM call fails, or there is no key, she gives rule-based answers instead.
 - **Limits:** messages are length-limited and the API allows 10 messages per minute per IP.
 
+### Evals
+
+`api/evals/cases.json` holds 27 questions for Margot: opening hours, prices, vegan items and allergens, pre-orders, items that aren't on the menu, and prompt-injection attempts. Each case lists phrases the reply must include and must not include. Run them against a running API after every prompt change:
+
+```bash
+cd api
+.venv/bin/python evals/run_evals.py --url https://la-boulangerie.onrender.com   # or leave out --url for localhost:8000
+```
+
+It waits 6.5 seconds between questions to stay under the rate limit, so a full run takes about 3 minutes. Use `--only <id or category>` to run a few cases, and `-v` to see every reply.
+
+**Latest score: 25/27 (93%)** on Render with Gemini (`gemini-3.5-flash-lite`), 21 December 2026. That's up from 19/27 before the current prompt rules. Gemini's replies vary, so a run usually scores 23–26. The misses are mostly replies cut off mid-stream on Render, plus the odd reply that's right but worded differently from the expected phrases.
+
 ## Pre-orders
 
 Customers pre-order by phone or email: the home page's contact section has call and email buttons, using the phone number and email from **Site settings**. Margot gives the same details when asked about pre-orders.
@@ -116,6 +129,7 @@ api/
   app/main.py        routes
   app/chat.py        prompt, streaming, offline fallback
   app/content.py     Sanity fetch + cache
+  evals/             eval cases + runner (run_evals.py)
   tests/             pytest
 ```
 
