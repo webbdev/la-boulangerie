@@ -1,5 +1,3 @@
-from datetime import date, timedelta
-
 import pytest
 from fastapi.testclient import TestClient
 
@@ -9,13 +7,11 @@ from app.content import load_seed
 
 
 @pytest.fixture
-def client(tmp_path, monkeypatch):
-    # Offline mode: no LLM key, no Sanity, throwaway database.
+def client(monkeypatch):
+    # Offline mode: no LLM key, no Sanity.
     monkeypatch.setenv("ANTHROPIC_API_KEY", "")
     monkeypatch.setenv("GEMINI_API_KEY", "")
     monkeypatch.setenv("SANITY_PROJECT_ID", "")
-    monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "test.db"))
-    monkeypatch.setenv("ADMIN_TOKEN", "secret")
     monkeypatch.setenv("CHAT_RATE_LIMIT_PER_MINUTE", "3")
     get_settings.cache_clear()
     from app.main import app
@@ -23,10 +19,6 @@ def client(tmp_path, monkeypatch):
     with TestClient(app) as c:
         yield c
     get_settings.cache_clear()
-
-
-def future_day() -> str:
-    return (date.today() + timedelta(days=2)).isoformat()
 
 
 def test_health(client):
@@ -49,31 +41,6 @@ def test_chat_rate_limit(client):
     body = {"messages": [{"role": "user", "content": "hours?"}]}
     codes = [client.post("/chat", json=body).status_code for _ in range(4)]
     assert codes == [200, 200, 200, 429]
-
-
-def test_create_and_list_orders(client):
-    order = {"name": "Ada", "phone": "020 7946 0000", "item": "Butter croissant · £3.20", "pickup_date": future_day()}
-    res = client.post("/orders", json=order)
-    assert res.status_code == 201, res.text
-    assert res.json()["status"] == "received"
-
-    assert client.get("/orders").status_code == 401
-    listed = client.get("/orders", headers={"Authorization": "Bearer secret"}).json()
-    assert listed[0]["name"] == "Ada"
-
-
-@pytest.mark.parametrize(
-    "patch",
-    [
-        {"pickup_date": date.today().isoformat()},  # same day
-        {"pickup_date": (date.today() + timedelta(days=90)).isoformat()},  # too far ahead
-        {"phone": "call me"},
-        {"item": "Unicorn cake · £99.00"},  # not on the menu
-    ],
-)
-def test_order_validation(client, patch):
-    order = {"name": "Ada", "phone": "020 7946 0000", "item": "Butter croissant · £3.20", "pickup_date": future_day(), **patch}
-    assert client.post("/orders", json=order).status_code == 422
 
 
 def test_prompt_contains_menu_and_rules():

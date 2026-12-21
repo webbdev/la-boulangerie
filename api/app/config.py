@@ -24,10 +24,6 @@ class Settings(BaseSettings):
     sanity_dataset: str = "production"
     content_cache_seconds: int = 300
 
-    # Orders
-    database_path: str = "orders.db"
-    admin_token: str = ""  # required to list orders via GET /orders
-
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
 
     @property

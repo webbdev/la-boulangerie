@@ -57,10 +57,6 @@ def price_text(item: dict[str, Any]) -> str:
     return ", ".join(f"{s['label']} £{s['price']:.2f}" for s in sizes)
 
 
-def menu_item_names(content: dict[str, Any]) -> set[str]:
-    return {i["name"].strip().lower() for c in content["menu"] for i in c.get("items", [])}
-
-
 def as_prompt_context(content: dict[str, Any]) -> str:
     """Plain-text facts the assistant is allowed to use."""
     s = content["settings"]

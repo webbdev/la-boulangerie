@@ -92,8 +92,6 @@ Set one key in `api/.env`, then restart the API:
 
 Customers pre-order by phone or email: the home page's contact section has call and email buttons, using the phone number and email from **Site settings**. Margot gives the same details when asked about pre-orders.
 
-The API still has a `POST /orders` endpoint (`api/app/orders.py`, stored in SQLite), but the website no longer uses it.
-
 ## Deploying
 
 | Part | Suggested host | Notes |
@@ -118,7 +116,6 @@ api/
   app/main.py        routes
   app/chat.py        prompt, streaming, offline fallback
   app/content.py     Sanity fetch + cache
-  app/orders.py      order endpoint (not used by the site)
   tests/             pytest
 ```
 
