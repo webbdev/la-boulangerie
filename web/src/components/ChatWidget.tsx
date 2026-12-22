@@ -75,7 +75,7 @@ export function ChatWidget({ name }: { name: string }) {
         aria-expanded={open}
         aria-controls="chat"
         onClick={() => setOpen((o) => !o)}
-        className="fixed right-4 bottom-4 z-40 flex h-15 items-center gap-2.5 rounded-full bg-terra-dark pr-[22px] pl-[18px] font-display text-[17px] text-on shadow-[0_10px_28px_rgb(60_25_15/0.35)]"
+        className={`fixed right-4 bottom-4 z-40 flex h-15 items-center gap-2.5 rounded-full bg-terra-dark pr-[22px] pl-[18px] font-display text-[17px] text-on shadow-[0_10px_28px_rgb(60_25_15/0.35)] ${open ? "max-sm:hidden" : ""}`}
       >
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
@@ -87,9 +87,9 @@ export function ChatWidget({ name }: { name: string }) {
         id="chat"
         aria-label="Chat assistant"
         hidden={!open}
-        className="fixed right-4 bottom-22 z-40 flex h-[min(560px,calc(100dvh-120px))] w-[min(380px,calc(100vw-32px))] flex-col overflow-hidden border border-terra-dark bg-cream shadow-[0_18px_48px_rgb(60_25_15/0.3)] [&[hidden]]:hidden"
+        className="fixed right-4 bottom-22 z-40 flex h-[min(560px,calc(100dvh-120px))] max-sm:bottom-8 max-sm:h-[min(560px,calc(100dvh-156px))] w-[min(380px,calc(100vw-32px))] flex-col overflow-hidden rounded-[20px] border border-terra-dark bg-cream shadow-[0_28px_70px_rgb(40_15_8/0.45),0_6px_18px_rgb(40_15_8/0.25)] [&[hidden]]:hidden"
       >
-        <div className="flex items-center gap-3 bg-terra px-4 py-3.5 text-on">
+        <div className="flex items-center gap-3 bg-terra-dark px-4 py-3.5 text-on shadow-[0_2px_8px_rgb(40_15_8/0.2)]">
           <div>
             <b className="block font-display text-[21px] font-normal">Margot</b>
             <small className="text-[13px] opacity-85">{name} assistant</small>
@@ -99,7 +99,8 @@ export function ChatWidget({ name }: { name: string }) {
             aria-label="Close chat"
             onClick={() => {
               setOpen(false);
-              fab.current?.focus();
+              // On phones the button is hidden while the chat is open; focus it once it's back.
+              requestAnimationFrame(() => fab.current?.focus());
             }}
             className="ml-auto size-11 text-[26px]"
           >
