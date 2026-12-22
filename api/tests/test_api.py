@@ -159,15 +159,25 @@ def _gemini_sequence(monkeypatch, responses):
     return calls
 
 
-DONE = _sse({"candidates": [{"content": {"parts": [{"text": "We open at 07:00."}]}, "finishReason": "STOP"}]})
+DONE = _sse(
+    {
+        "candidates": [{"content": {"parts": [{"text": "We open at 07:00."}]}, "finishReason": "STOP"}],
+        "usageMetadata": {"promptTokenCount": 900, "candidatesTokenCount": 12, "thoughtsTokenCount": 3, "totalTokenCount": 915},
+    }
+)
 CUT = _sse({"candidates": [{"content": {"parts": [{"text": "We do"}]}}]})  # no finishReason: stream broke
 
 
-def test_gemini_retries_when_overloaded(client, monkeypatch):
+def test_gemini_retries_when_overloaded(client, monkeypatch, caplog):
     calls = _gemini_sequence(monkeypatch, [(503, '{"error": {"message": "overloaded"}}'), (200, DONE)])
-    res = client.post("/chat", json={"messages": [{"role": "user", "content": "When do you open?"}]})
+    with caplog.at_level("INFO", logger="app.chat"):
+        res = client.post("/chat", json={"messages": [{"role": "user", "content": "When do you open?"}]})
     assert res.text == "We open at 07:00."
     assert len(calls) == 2
+    [line] = [r.getMessage() for r in caplog.records if r.getMessage().startswith("chat ")]
+    assert "provider=gemini outcome=ok" in line and "attempts=2" in line and " ms=" in line
+    assert "prompt_tokens=900 output_tokens=12 thinking_tokens=3 total_tokens=915" in line
+    assert "When do you open" not in line  # never log what the customer wrote
 
 
 def test_gemini_cut_off_stream_is_retried_not_sent(client, monkeypatch):
