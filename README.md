@@ -99,7 +99,7 @@ cd api
 
 It waits 6.5 seconds between questions to stay under the rate limit, so a full run takes about 3 minutes. Use `--only <id or category>` to run a few cases, and `-v` to see every reply.
 
-**Latest score: 25/27 (93%)** on Render with Gemini (`gemini-3.5-flash-lite`), 21 December 2026. That's up from 19/27 before the current prompt rules. Gemini's replies vary, so a run usually scores 23–26. The misses are mostly replies cut off mid-stream on Render, plus the odd reply that's right but worded differently from the expected phrases.
+**Latest score: 26/27 (96%)** on Render with Gemini (`gemini-3.5-flash-lite`), 21 December 2026. That's up from 19/27 before the current prompt rules and the fix for replies cut off mid-stream. Gemini's replies vary, so a run usually scores 25–27. The misses are mostly fair answers worded differently from the expected phrases, such as suggesting hot chocolate instead of coffee.
 
 ## Pre-orders
 
