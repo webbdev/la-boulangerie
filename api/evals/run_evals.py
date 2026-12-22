@@ -31,6 +31,11 @@ def ask(url: str, question: str, timeout: float) -> str:
             if e.code != 429 or attempt == 3:
                 raise
             time.sleep(30)  # the API allows 10 messages a minute per IP
+        except (urllib.error.URLError, ConnectionError, TimeoutError):
+            # e.g. the host restarting during a deploy; ask the same question again.
+            if attempt == 3:
+                raise
+            time.sleep(15)
     raise RuntimeError("unreachable")
 
 
