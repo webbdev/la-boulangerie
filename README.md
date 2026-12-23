@@ -12,9 +12,9 @@ A website for a neighbourhood bakery and coffee shop. It has editable content an
 
 ▶ [Watch the 1-minute demo](https://github.com/user-attachments/assets/7c748b89-3beb-4c25-83bb-4e5e3356236f)
 
-| Home (mobile) | Margot | Evals |
-|---|---|---|
-| ![Home page on mobile](docs/screenshots/home-mobile.png) | ![Margot answering a question](docs/screenshots/margot-chat.png) | ![Eval run, 27/27](docs/screenshots/evals-27-of-27.png) |
+| Home (mobile) | Evals |
+|---|---|
+| ![Home page on mobile](docs/screenshots/home-mobile.png) | ![Eval run, 27/27](docs/screenshots/evals-27-of-27.png) |
 
 | Folder | Stack | What it does |
 |---|---|---|
