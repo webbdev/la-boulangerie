@@ -87,6 +87,10 @@ Set one key in `api/.env`, then restart the API:
 - **Streaming:** replies stream as plain text, and the widget renders them as they arrive. With Gemini, the API first collects the whole reply (about a second) and sends it once Gemini says it's finished. A stream that breaks partway, or a 503 when Gemini is overloaded, is retried up to 3 times instead of reaching the customer as half a sentence.
 - **Fallback:** if the LLM call still fails, or there is no key, she gives rule-based answers instead.
 - **Limits:** messages are length-limited and the API allows 10 messages per minute per IP.
+- **Logging:** each chat writes one log line with the provider, outcome, response time, attempts and token counts. The customer's message is never logged. A real line, from the local API (Render's **Logs** tab shows the same format):
+  ```
+  chat provider=gemini outcome=ok ms=6130 attempts=1 prompt_tokens=894 output_tokens=10 thinking_tokens=0 total_tokens=904
+  ```
 
 ### Evals
 
@@ -132,6 +136,12 @@ api/
   evals/             eval cases + runner (run_evals.py)
   tests/             pytest
 ```
+
+## What I'd do next
+
+- **Retrieval (RAG) once the menu outgrows the prompt.** Today the whole menu, hours and policies fit in about 900 prompt tokens, so every question gets every fact. With a much bigger menu, or recipes and allergen sheets, that gets slow and expensive and the model can miss details. Then I'd store the items as embeddings, fetch only the ones relevant to each question, and pass those to Margot.
+- **An LLM judge for the evals.** The evals check for fixed phrases, so a correct answer in other words can fail. For example, "We do not charge anything extra" failed a check for "no extra", and suggesting hot chocolate for a pumpkin spice latte failed a check for "coffee". I'd keep the phrase checks for hard facts such as prices and the phone number, and have a second model grade the rest against a short rubric ("did she refuse to promise gluten-free?"). The judge would need its own spot checks, so it doesn't just agree with Margot.
+- **Trust X-Forwarded-For only from Render's proxy.** The rate limit counts messages per visitor IP. Behind Render, the API reads that IP from the X-Forwarded-For header, and `--forwarded-allow-ips="*"` makes it trust the first address in that header. A visitor can set that address themselves, so anyone could send a different fake address with each message and never hit the limit. The fix is to trust only Render's proxy and use the address it adds (the last one in the list), or to rate-limit by something the visitor can't fake.
 
 ## Notes
 
