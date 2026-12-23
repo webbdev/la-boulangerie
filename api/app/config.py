@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     chat_model: str = "claude-haiku-5-5"
     chat_max_tokens: int = 300
     chat_rate_limit_per_minute: int = 10
+    # Header holding the visitor's IP, set by a proxy that overwrites any value the visitor
+    # sends: "cf-connecting-ip" behind Cloudflare (as on Render). Empty = the direct
+    # connection's address. Never X-Forwarded-For: its first entry is whatever the visitor sends.
+    client_ip_header: str = ""
 
     # Sanity (same project as the website). Empty = use app/seed.json.
     sanity_project_id: str = ""

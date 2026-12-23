@@ -200,3 +200,26 @@ def test_gemini_bad_key_is_not_retried(client, monkeypatch):
     res = client.post("/chat", json={"messages": [{"role": "user", "content": "What's vegan today?"}]})
     assert "Classic sourdough loaf" in res.text
     assert len(calls) == 1
+
+
+ASSISTANT_LAST = {"messages": [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "hello"}]}
+
+
+def _codes(client, n, headers=lambda i: {}):
+    # The last message is from the assistant, so each request counts towards the limit
+    # and is then rejected with 422 without calling an LLM.
+    return [client.post("/chat", json=ASSISTANT_LAST, headers=headers(i)).status_code for i in range(n)]
+
+
+def test_rate_limit_ignores_x_forwarded_for(client):
+    codes = _codes(client, 4, lambda i: {"X-Forwarded-For": f"203.0.113.{i}"})
+    assert codes == [422, 422, 422, 429]
+
+
+def test_rate_limit_uses_trusted_client_ip_header(client, monkeypatch):
+    monkeypatch.setenv("CLIENT_IP_HEADER", "cf-connecting-ip")
+    get_settings.cache_clear()
+    visitor_a = _codes(client, 4, lambda i: {"CF-Connecting-IP": "198.51.100.7"})
+    visitor_b = _codes(client, 1, lambda i: {"CF-Connecting-IP": "198.51.100.8"})
+    assert visitor_a == [422, 422, 422, 429]
+    assert visitor_b == [422]  # a different visitor has their own limit

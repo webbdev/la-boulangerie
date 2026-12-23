@@ -8,8 +8,9 @@ services:
     plan: free
     rootDir: api
     buildCommand: pip install -r requirements.txt
-    # --proxy-headers so the chat rate limit sees each visitor's IP, not Render's proxy.
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    # No --proxy-headers: X-Forwarded-For can be faked by the visitor. The rate limit
+    # uses CLIENT_IP_HEADER below instead.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
@@ -20,5 +21,9 @@ services:
         value: vrniru6p
       - key: SANITY_DATASET
         value: production
+      # Cloudflare sits in front of onrender.com and sets this to the visitor's IP,
+      # replacing any value the visitor sends.
+      - key: CLIENT_IP_HEADER
+        value: cf-connecting-ip
       - key: CORS_ORIGINS
         value: '["https://la-boulangerie.netlify.app"]'

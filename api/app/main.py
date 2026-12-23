@@ -14,6 +14,7 @@ from .content import get_content
 from .ratelimit import RateLimiter
 
 logging.basicConfig(level=logging.INFO)
+log = logging.getLogger(__name__)
 
 
 @asynccontextmanager
@@ -43,11 +44,19 @@ async def health(settings: SettingsDep) -> dict:
     }
 
 
+def client_ip(request: Request, settings: Settings) -> str:
+    """The address the rate limit counts against; see Settings.client_ip_header."""
+    if settings.client_ip_header:
+        if value := request.headers.get(settings.client_ip_header, "").strip():
+            return value
+        log.warning("%s header missing; rate-limiting by connection address", settings.client_ip_header)
+    return request.client.host if request.client else "unknown"
+
+
 @app.post("/chat")
 async def chat(req: ChatRequest, request: Request, settings: SettingsDep) -> StreamingResponse:
     """Streams Margot's reply as plain text chunks."""
-    client = request.client.host if request.client else "unknown"
-    if not request.app.state.chat_limiter.allow(client):
+    if not request.app.state.chat_limiter.allow(client_ip(request, settings)):
         raise HTTPException(status_code=429, detail="Too many messages, please wait a moment")
     if req.messages[-1].role != "user":
         raise HTTPException(status_code=422, detail="The last message must be from the user")
