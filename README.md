@@ -118,7 +118,7 @@ Customers pre-order by phone or email: the home page's contact section has call 
 | Part | Suggested host | Notes |
 |---|---|---|
 | `web/` | Netlify (or Vercel) | `web/netlify.toml` is included: set the base directory to `web`. Set the env vars from `web/.env.example`; `NEXT_PUBLIC_API_URL` = your API's URL |
-| `api/` | Render (or Railway, Fly.io) | `render.yaml` is included: in Render choose **New → Blueprint** and pick this repo. Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1` (one process, because the rate limit is kept in memory). Set `CORS_ORIGINS=["https://your-site"]`, and `CLIENT_IP_HEADER` to the header your host's proxy fills with the visitor's IP (`cf-connecting-ip` on Render, which sits behind Cloudflare). |
+| `api/` | Render (or Railway, Fly.io) | `render.yaml` is included: in Render choose **New → Blueprint** and pick this repo. Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1 --no-proxy-headers` (one process, because the rate limit is kept in memory, and no X-Forwarded-For, which visitors can fake). Set `CORS_ORIGINS=["https://your-site"]`, and `CLIENT_IP_HEADER` to the header your host's proxy fills with the visitor's IP (`cf-connecting-ip` on Render, which sits behind Cloudflare). |
 | `studio/` | `npm run deploy` | Hosted free at `https://<SANITY_STUDIO_HOST>.sanity.studio`. After the first deploy, copy the printed `appId` into `SANITY_STUDIO_APP_ID` in `studio/.env` |
 
 ## Project structure
