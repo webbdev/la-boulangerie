@@ -6,7 +6,7 @@ A website for a neighbourhood bakery and coffee shop. It has editable content an
 
 ## Demo
 
-https://github.com/user-attachments/assets/7c748b89-3beb-4c25-83bb-4e5e3356236f
+<video src="https://github.com/user-attachments/assets/7c748b89-3beb-4c25-83bb-4e5e3356236f" width="600" controls></video>
 
 | Home (mobile) | Margot | Evals |
 |---|---|---|
