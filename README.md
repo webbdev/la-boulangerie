@@ -4,6 +4,10 @@ A website for a neighbourhood bakery and coffee shop. It has editable content an
 
 **Live site:** [la-boulangerie.netlify.app](https://la-boulangerie.netlify.app/)
 
+| Home (mobile) | Margot | Evals |
+|---|---|---|
+| ![Home page on mobile](docs/screenshots/home-mobile.png) | ![Margot answering a question](docs/screenshots/margot-chat.png) | ![Eval run, 27/27](docs/screenshots/evals-27-of-27.png) |
+
 | Folder | Stack | What it does |
 |---|---|---|
 | [`web/`](web) | Next.js 16 (App Router, Cache Components), TypeScript, Tailwind CSS 4 | The home page and the menu page: responsive, with a slide-in mobile menu, call and email buttons for pre-orders, and the chat widget |
