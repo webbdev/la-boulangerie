@@ -93,7 +93,7 @@ Set one key in `api/.env`, then restart the API:
 - **Limits:** messages are length-limited and the API allows 10 messages per minute per visitor IP. On Render, the IP comes from the `CF-Connecting-IP` header, which Cloudflare sets and a visitor can't fake. The API never uses X-Forwarded-For, because a visitor can put any address at the front of it.
 - **Logging:** each chat writes one log line with the provider, outcome, response time, attempts and token counts. The customer's message is never logged. A real line, from the local API (Render's **Logs** tab shows the same format):
   ```
-  chat provider=gemini outcome=ok ms=6130 attempts=1 prompt_tokens=894 output_tokens=10 thinking_tokens=0 total_tokens=904
+  chat provider=gemini outcome=ok ms=1734 attempts=1 prompt_tokens=895 output_tokens=70 thinking_tokens=0 total_tokens=965
   ```
 
 ### Evals
