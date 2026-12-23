@@ -8,9 +8,10 @@ services:
     plan: free
     rootDir: api
     buildCommand: pip install -r requirements.txt
-    # No --proxy-headers: X-Forwarded-For can be faked by the visitor. The rate limit
-    # uses CLIENT_IP_HEADER below instead.
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    # --workers 1: the chat rate limit is kept in memory, so it only works in one process
+    # (Render's WEB_CONCURRENCY would otherwise start several, each with its own count).
+    # No X-Forwarded-For: the visitor can fake it; the rate limit uses CLIENT_IP_HEADER below.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
     healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
