@@ -6,7 +6,11 @@ A website for a neighbourhood bakery and coffee shop. It has editable content an
 
 ## Demo
 
-<video src="https://github.com/user-attachments/assets/7c748b89-3beb-4c25-83bb-4e5e3356236f" width="600" controls></video>
+<a href="https://github.com/user-attachments/assets/7c748b89-3beb-4c25-83bb-4e5e3356236f">
+  <img src="docs/screenshots/margot-chat.png" width="480" alt="Watch the La Boulangerie demo video">
+</a>
+
+▶ [Watch the 1-minute demo](https://github.com/user-attachments/assets/7c748b89-3beb-4c25-83bb-4e5e3356236f)
 
 | Home (mobile) | Margot | Evals |
 |---|---|---|
