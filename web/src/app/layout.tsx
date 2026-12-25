@@ -1,11 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Suspense } from "react";
 import "./globals.css";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { AnchorScroll } from "@/components/AnchorScroll";
-import { ChatWidget } from "@/components/ChatWidget";
 import { getContent } from "@/lib/content";
 
 // Questrial (SIL Open Font License), self-hosted so builds need no network access.
@@ -26,19 +21,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = { themeColor: "#a85a43" };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const { settings } = await getContent();
+/** Shared by the public site, (site)/layout.tsx, and the staff dashboard, dashboard/layout.tsx. */
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-GB" className={questrial.variable}>
-      <body>
-        <Header settings={settings} />
-        <main>{children}</main>
-        <Footer settings={settings} />
-        <AnchorScroll />
-        <Suspense>
-          <ChatWidget name={settings.name} />
-        </Suspense>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

@@ -44,7 +44,7 @@
         },
         {
           "name": "Whole wheat sourdough",
-          "price": 5.8,
+          "price": 5.7,
           "tags": [
             "vegan"
           ]
@@ -93,7 +93,7 @@
       "items": [
         {
           "name": "Coffee",
-          "price": 2.9,
+          "price": 3,
           "description": "Locally roasted, brewed in-house: espresso, americano or filter."
         },
         {
@@ -150,7 +150,7 @@
         },
         {
           "name": "Chocolate chip cookie cake, slice",
-          "price": 4.5,
+          "price": 4.4,
           "tags": [
             "vegetarian"
           ]

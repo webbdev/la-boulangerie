@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     sanity_dataset: str = "production"
     content_cache_seconds: int = 300
 
+    # PostgreSQL (Neon) for the staff dashboard. Empty = no database; the public chat
+    # never needs one.
+    database_url: str = ""
+
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
 
     @property

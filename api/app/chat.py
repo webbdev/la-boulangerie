@@ -102,14 +102,20 @@ class GeminiError(Exception):
         self.retry = retry
 
 
-async def stream_reply(req: ChatRequest, content: dict[str, Any], settings: Settings) -> AsyncIterator[str]:
-    """Yield the reply as text chunks, from Gemini, Claude or the offline rules."""
+async def stream_reply(
+    req: ChatRequest, content: dict[str, Any], settings: Settings, system: str | None = None, fallback: str | None = None
+) -> AsyncIterator[str]:
+    """Yield the reply as text chunks, from Gemini, Claude or the offline rules.
+
+    `system` and `fallback` replace the customer prompt and offline answer (the staff chat passes its own)."""
     started = time.perf_counter()
     last_user = next(m.content for m in reversed(req.messages) if m.role == "user")
+    system = system or system_prompt(content)
+    fallback = fallback or offline_reply(last_user, content)
     provider = settings.llm_provider
     if provider is None:
         _log_chat("offline", "offline", started, 0, {})
-        yield offline_reply(last_user, content)
+        yield fallback
         return
 
     # Both APIs need the conversation to start with a user turn.
@@ -118,31 +124,31 @@ async def stream_reply(req: ChatRequest, content: dict[str, Any], settings: Sett
         messages.pop(0)
 
     if provider == "gemini":
-        reply, attempts, tokens = await _gemini_reply_with_retries(messages, content, settings)
+        reply, attempts, tokens = await _gemini_reply_with_retries(messages, system, settings)
         _log_chat("gemini", "ok" if reply else "offline", started, attempts, tokens)
-        yield reply or offline_reply(last_user, content)
+        yield reply or fallback
         return
 
     sent_any = False
     tokens: dict[str, int | None] = {}
     try:
-        async for text in _stream_anthropic(messages, content, settings, tokens):
+        async for text in _stream_anthropic(messages, system, settings, tokens):
             sent_any = True
             yield text
     except (APIError, httpx.HTTPError, ValueError) as err:
         log.warning("LLM call failed (anthropic), using offline reply: %s", err)
         _log_chat("anthropic", "failed" if sent_any else "offline", started, 1, tokens)
         if not sent_any:
-            yield offline_reply(last_user, content)
+            yield fallback
         return
     if not sent_any:
         log.warning("LLM returned no text (anthropic), using offline reply")
-        yield offline_reply(last_user, content)
+        yield fallback
     _log_chat("anthropic", "ok" if sent_any else "offline", started, 1, tokens)
 
 
 async def _gemini_reply_with_retries(
-    messages: list[dict], content: dict[str, Any], settings: Settings
+    messages: list[dict], system: str, settings: Settings
 ) -> tuple[str | None, int, dict[str, int | None]]:
     """(the complete reply or None if every attempt failed, attempts made, token counts of the last attempt).
 
@@ -154,7 +160,7 @@ async def _gemini_reply_with_retries(
     for attempt in range(1, GEMINI_ATTEMPTS + 1):
         tokens = {}
         try:
-            return await _gemini_reply(messages, content, settings, tokens), attempt, tokens
+            return await _gemini_reply(messages, system, settings, tokens), attempt, tokens
         except (GeminiError, httpx.TransportError, ValueError) as err:
             retry = getattr(err, "retry", True) and attempt < GEMINI_ATTEMPTS
             log.warning("Gemini attempt %d failed (%s): %s", attempt, "retrying" if retry else "using offline reply", err)
@@ -165,11 +171,11 @@ async def _gemini_reply_with_retries(
 
 
 async def _gemini_reply(
-    messages: list[dict], content: dict[str, Any], settings: Settings, tokens: dict[str, int | None]
+    messages: list[dict], system: str, settings: Settings, tokens: dict[str, int | None]
 ) -> str:
     """Gemini REST streaming (server-sent events); the key stays on the server. Fills in tokens."""
     body = {
-        "systemInstruction": {"parts": [{"text": system_prompt(content)}]},
+        "systemInstruction": {"parts": [{"text": system}]},
         "contents": [
             {"role": "model" if m["role"] == "assistant" else "user", "parts": [{"text": m["content"]}]} for m in messages
         ],
@@ -220,13 +226,13 @@ async def _gemini_reply(
 
 
 async def _stream_anthropic(
-    messages: list[dict], content: dict[str, Any], settings: Settings, tokens: dict[str, int | None]
+    messages: list[dict], system: str, settings: Settings, tokens: dict[str, int | None]
 ) -> AsyncIterator[str]:
     client = AsyncAnthropic(api_key=settings.anthropic_api_key)
     async with client.messages.stream(
         model=settings.chat_model,
         max_tokens=settings.chat_max_tokens,
-        system=system_prompt(content),
+        system=system,
         messages=messages,
     ) as stream:
         async for text in stream.text_stream:
