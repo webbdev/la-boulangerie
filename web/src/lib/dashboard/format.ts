@@ -29,6 +29,10 @@ export function greeting(now: string): string {
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
 
+const WORDS = ["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
+/** "Three" for 3, to start a sentence; figures above twelve. */
+export const countWord = (n: number) => WORDS[n] ?? String(n);
+
 export function productMap(products: Product[]): Map<string, Product> {
   return new Map(products.map((p) => [p.id, p]));
 }

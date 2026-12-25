@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CustomerChat } from "@/lib/dashboard/types";
 
 type Filter = "all" | "waiting" | "answered";
@@ -12,6 +12,16 @@ const FILTERS: { id: Filter; label: string }[] = [
 
 /** [brackets] mark facts only staff can add; a reply can't be sent while any remain. */
 const brackets = (text: string) => text.match(/\[[^\]]*\]/g) ?? [];
+/** Any [ or ] blocks sending, so a half-deleted "[traces" can't reach a customer. */
+const hasBracket = (text: string) => /[[\]]/.test(text);
+
+function hint(draft: string): string {
+  if (!draft.trim()) return "Write a reply before you send";
+  if (!hasBracket(draft)) return "Ready to send.";
+  const n = brackets(draft).length;
+  if (n === 0 || hasBracket(draft.replace(/\[[^\]]*\]/g, ""))) return "Remove every [ and ] before you send";
+  return `Fill in ${n === 1 ? "the bracket" : n === 2 ? "both brackets" : `all ${n} brackets`} before you send`;
+}
 
 const EMPTY: Record<Filter, string> = {
   all: "No customer chats yet today.",
@@ -20,28 +30,29 @@ const EMPTY: Record<Filter, string> = {
 };
 
 /** Customer chats: Margot's answers, and the ones she passed to staff with a draft reply to finish. */
-export function MargotInbox({ initial }: { initial: CustomerChat[] }) {
-  const [chats, setChats] = useState(initial);
+export function MargotInbox({ chats, onReply }: { chats: CustomerChat[]; onReply: (id: string, text: string) => void }) {
   const [filter, setFilter] = useState<Filter>("all");
-  const [selectedId, setSelectedId] = useState(initial[0]?.id);
-  const [drafts, setDrafts] = useState(() => Object.fromEntries(initial.map((c) => [c.id, c.draft ?? ""])));
+  const [selectedId, setSelectedId] = useState(chats[0]?.id);
+  const [drafts, setDrafts] = useState(() => Object.fromEntries(chats.map((c) => [c.id, c.draft ?? ""])));
   const [announce, setAnnounce] = useState("");
+  const [lastSentId, setLastSentId] = useState<string>();
+  const note = useRef<HTMLParagraphElement>(null);
+
+  // The reply form disappears once sent; move keyboard focus to the note that replaces it.
+  useEffect(() => {
+    if (lastSentId) note.current?.focus();
+  }, [lastSentId]);
 
   const shown = chats.filter((c) => filter === "all" || c.status === filter);
   const selected = chats.find((c) => c.id === selectedId);
   const draft = selected ? (drafts[selected.id] ?? "") : "";
-  const open = brackets(draft);
+  const canSend = draft.trim() !== "" && !hasBracket(draft);
 
   function send(chat: CustomerChat) {
     const text = draft.trim();
-    if (!text || open.length) return;
-    setChats((all) =>
-      all.map((c) =>
-        c.id === chat.id
-          ? { ...c, status: "answered", messages: [...c.messages, { from: "staff", text }], note: "Answered by you. In this demo, sending only marks the chat as answered." }
-          : c,
-      ),
-    );
+    if (!canSend) return;
+    onReply(chat.id, text);
+    setLastSentId(chat.id);
     setAnnounce("Reply sent.");
   }
 
@@ -106,7 +117,9 @@ export function MargotInbox({ initial }: { initial: CustomerChat[] }) {
                 </p>
               </div>
             ))}
-            <p className="text-[15px]">{selected.note}</p>
+            <p ref={note} tabIndex={-1} className="text-[15px]">
+              {selected.note}
+            </p>
           </div>
           {selected.status === "waiting" && (
             <form
@@ -130,15 +143,13 @@ export function MargotInbox({ initial }: { initial: CustomerChat[] }) {
               <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
                 <button
                   type="submit"
-                  disabled={open.length > 0 || !draft.trim()}
+                  disabled={!canSend}
                   className="inline-flex min-h-12 items-center rounded-full bg-terra px-8 text-[17px] text-on hover:bg-terra-dark disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   Send reply
                 </button>
                 <p id="draft-hint" className="text-[15px]">
-                  {open.length === 0
-                    ? "Ready to send."
-                    : `Fill in ${open.length === 1 ? "the bracket" : open.length === 2 ? "both brackets" : `all ${open.length} brackets`} before you send`}
+                  {hint(draft)}
                 </p>
               </div>
             </form>

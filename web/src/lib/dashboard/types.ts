@@ -38,6 +38,7 @@ export type Overview = {
   today: IsoDate;
   now: Time;
   hours: { open: Time; close: Time };
+  /** About the shelf only; the page adds how many pre-orders still need confirming. */
   summary: string;
   lastWeekTakenByNow: Gbp;
   counterOrders: number;
@@ -57,7 +58,7 @@ export type BakePlanItem = {
   bakedToday: number;
   counterForecast: number;
   preOrders: number;
-  /** 14 days of sales, then 7 days of forecast with a likely range. */
+  /** 14 days of sales up to yesterday, then 7 days of forecast from today with a likely range. */
   history: DayPoint[];
   reason: string[];
 };

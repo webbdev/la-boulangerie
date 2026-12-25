@@ -35,7 +35,7 @@ export function SalesByHourChart({ hours, focusHour }: { hours: HourSales[]; foc
               if (Number.isInteger(i) && data[i]) setFocus(data[i].hour);
             }}
           >
-            <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: ACTUAL_DARK }} tick={{ fill: ACTUAL_DARK, fontSize: 13 }} />
+            <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: ACTUAL_DARK }} tick={{ fill: ACTUAL_DARK, fontSize: 14 }} />
             <Bar dataKey="amount" isAnimationActive={false} radius={[2, 2, 0, 0]}>
               {data.map((h) => (
                 <Cell

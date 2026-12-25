@@ -20,7 +20,7 @@ export function BakePlanView({ plan, products }: { plan: BakePlan; products: Pro
 
   const day = weekday(plan.forDate);
   const selected = plan.items.find((i) => i.productId === selectedId);
-  const nextPoint = selected?.history.find((p) => p.sold == null);
+  const nextPoint = selected?.history.find((p) => p.date === plan.forDate);
   const totals = plan.items.reduce(
     (t, i) => ({
       baked: t.baked + i.bakedToday,
@@ -85,16 +85,16 @@ export function BakePlanView({ plan, products }: { plan: BakePlan; products: Pro
       />
 
       <div className="band">
-        <div className="wrap grid gap-14 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-16">
+        <div className="wrap grid gap-14 xl:grid-cols-[minmax(0,1fr)_420px] xl:gap-16">
           <section aria-label={`${day}'s bake plan`} className="min-w-0">
             {plan.items.length === 0 ? (
               <p className="border-y border-[#dcc6bc] py-6">No products to plan yet.</p>
             ) : (
-              <div className="-mx-[max(5vw,16px)] overflow-x-auto px-[max(5vw,16px)]" tabIndex={0} aria-label="Bake plan table, scrolls sideways">
+              <div className="overflow-x-auto" tabIndex={0} aria-label="Bake plan table, scrolls sideways">
                 <table className="w-full min-w-[720px] border-collapse text-[16px]">
                   <thead className="text-[15px]">
                     <tr className="border-b border-[#dcc6bc] align-bottom">
-                      <th scope="col" className="py-3 pr-3 text-left font-normal">Item</th>
+                      <th scope="col" className="sticky left-0 z-10 bg-cream py-3 pr-3 text-left font-normal">Item</th>
                       <th scope="col" className="py-3 pr-3 text-right font-normal">Baked today</th>
                       <th scope="col" className="py-3 pr-3 text-right font-normal">Counter<br />forecast</th>
                       <th scope="col" className="py-3 pr-3 text-right font-normal">Pre-orders</th>
@@ -107,12 +107,12 @@ export function BakePlanView({ plan, products }: { plan: BakePlan; products: Pro
                       const isSelected = i.productId === selectedId;
                       return (
                         <tr key={i.productId} className="border-b border-[#dcc6bc]">
-                          <th scope="row" className="py-2 pr-3 text-left font-normal">
+                          <th scope="row" className="sticky left-0 z-10 bg-cream py-2 pr-3 text-left font-normal">
                             <button
                               type="button"
                               aria-pressed={isSelected}
                               onClick={() => setSelectedId(i.productId)}
-                              className={`min-h-11 text-left font-display text-[18px] underline-offset-[6px] hover:underline ${isSelected ? "underline decoration-2" : ""}`}
+                              className={`min-h-11 max-w-36 text-left font-display sm:max-w-none focus-visible:-outline-offset-3 text-[18px] underline-offset-[6px] hover:underline ${isSelected ? "underline decoration-2" : ""}`}
                             >
                               {name(i.productId)}
                             </button>
@@ -157,7 +157,7 @@ export function BakePlanView({ plan, products }: { plan: BakePlan; products: Pro
                   </tbody>
                   <tfoot className="font-display text-[19px]">
                     <tr>
-                      <th scope="row" className="py-4 pr-3 text-left font-normal">Total</th>
+                      <th scope="row" className="sticky left-0 z-10 bg-cream py-4 pr-3 text-left font-normal">Total</th>
                       <td className="pr-3 text-right tabular-nums">{totals.baked}</td>
                       <td className="pr-3 text-right tabular-nums">{totals.forecast}</td>
                       <td className="pr-3 text-right tabular-nums">{totals.pre}</td>
@@ -183,7 +183,7 @@ export function BakePlanView({ plan, products }: { plan: BakePlan; products: Pro
                   {shortDate(nextPoint.date)}, {nextPoint.forecast} forecast, likely {nextPoint.low} to {nextPoint.high}
                 </p>
               )}
-              <ForecastChart name={name(selected.productId)} points={selected.history} />
+              <ForecastChart name={name(selected.productId)} points={selected.history} markDate={plan.forDate} />
               <div className="mt-8 rounded-[20px] bg-[#f1e7e1] p-6 text-[16px] leading-normal">
                 <h3 className="font-display text-[21px] tracking-normal">Why Margot suggests {suggested(selected)}</h3>
                 {selected.reason.map((r) => (

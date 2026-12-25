@@ -3,6 +3,7 @@
 // takings add up hour by hour, the bake plan's pre-orders match Friday's orders, and so on.
 // Replace with API calls in data.ts; the pages only depend on the types.
 
+import { countWord } from "./format";
 import type {
   BakePlan,
   BakePlanItem,
@@ -65,7 +66,7 @@ export const OVERVIEW: Overview = {
   today: TODAY,
   now: "14:00",
   hours: { open: "07:00", close: "19:00" },
-  summary: "Butter croissants should be gone by 15:00 and pretzels are slow. Three pre-orders still need confirming.",
+  summary: "Butter croissants should be gone by 15:00 and pretzels are slow.",
   lastWeekTakenByNow: 1326,
   counterOrders: 184,
   forecastUpdatedAt: "14:00",
@@ -102,26 +103,24 @@ function addDays(iso: string, days: number): string {
 }
 const weekdayFactor = (iso: string) => WEEKDAY[(new Date(`${iso}T12:00:00Z`).getUTCDay() + 6) % 7];
 
-/** 14 days of sales up to today, then a 7-day forecast from tomorrow with a widening likely range. */
-function history(fridayForecast: number, bakedToday: number): DayPoint[] {
+/** 14 full days of sales up to yesterday, then a 7-day forecast from today: at 14:00 today
+ *  isn't finished, so it is still a forecast. The likely range widens after tomorrow. */
+function history(fridayForecast: number): DayPoint[] {
   const points: DayPoint[] = [];
-  for (let i = 13; i >= 0; i--) {
+  for (let i = 14; i >= 1; i--) {
     const date = addDays(TODAY, -i);
-    const sold = Math.round(fridayForecast * weekdayFactor(date) * (1 + NOISE[13 - i]));
-    points.push({ date, sold: i === 0 ? Math.min(sold, bakedToday) : sold });
+    points.push({ date, sold: Math.round(fridayForecast * weekdayFactor(date) * (1 + NOISE[14 - i])) });
   }
-  // Start the forecast line at today's sales so the two lines join.
+  // Start the forecast line at the last day's sales so the two lines join.
   points[points.length - 1].forecast = points[points.length - 1].sold;
   for (let k = 0; k < 7; k++) {
-    const date = addDays(TOMORROW, k);
-    const forecast = k === 0 ? fridayForecast : Math.round(fridayForecast * weekdayFactor(date));
-    const spread = Math.round(forecast * (0.095 + 0.012 * k));
+    const date = addDays(TODAY, k);
+    const forecast = Math.round(fridayForecast * weekdayFactor(date));
+    const spread = Math.round(forecast * (0.095 + 0.012 * Math.max(0, k - 1)));
     points.push({ date, forecast, low: forecast - spread, high: forecast + spread });
   }
   return points;
 }
-
-const WORDS = ["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
 
 function reason(productId: string, bakedToday: number, forecast: number, preOrders: number, offBy: number): string[] {
   const shelf = SHELF.find((s) => s.productId === productId);
@@ -131,7 +130,7 @@ function reason(productId: string, bakedToday: number, forecast: number, preOrde
   if (shelf?.outlook.kind === "lasts") today = `Today's ${bakedToday} should last until close, and Fridays sell about ${forecast}.`;
   if (shelf?.outlook.kind === "left-over")
     today = `About ${shelf.outlook.count} of today's ${bakedToday} will be left over, so the forecast is lower.`;
-  const ordered = preOrders === 0 ? "None are pre-ordered yet." : `${WORDS[preOrders] ?? preOrders} ${preOrders === 1 ? "is" : "are"} already pre-ordered.`;
+  const ordered = preOrders === 0 ? "None are pre-ordered yet." : `${countWord(preOrders)} ${preOrders === 1 ? "is" : "are"} already pre-ordered.`;
   return [`${today} ${ordered}`, `Over the last 14 days the forecast was off by ${offBy}% on average.`];
 }
 
@@ -149,7 +148,7 @@ function planItem(productId: string, bakedToday: number, counterForecast: number
     bakedToday,
     counterForecast,
     preOrders,
-    history: history(counterForecast, bakedToday),
+    history: history(counterForecast),
     reason: reason(productId, bakedToday, counterForecast, preOrders, offBy),
   };
 }
@@ -268,7 +267,7 @@ export const STAFF_CHAT_START: { from: "margot" | "staff"; text: string }[] = [
 export const SAVED_ANSWERS: SavedAnswer[] = [
   {
     question: "How is today going?",
-    answer: "£1,404 taken by 14:00, £78 more than last Thursday, and about £2,076 expected by close. Butter croissants should sell out around 15:00. Three pre-orders for Friday still need confirming.",
+    answer: "£1,404 taken by 14:00, £78 more than last Thursday, and about £2,076 expected by close. Butter croissants should sell out around 15:00.",
   },
   {
     question: "What do I do about the pretzels?",
@@ -276,6 +275,6 @@ export const SAVED_ANSWERS: SavedAnswer[] = [
   },
   {
     question: "Which pre-orders are the biggest?",
-    answer: "Tom W. at £40.80 for 12 vegan brownies, collecting at 09:00, then Daniel R. and Elise M. at £19.20 each. Tom's order still needs confirming.",
+    answer: "Tom W. at £40.80 for 12 vegan brownies, collecting at 09:00, then Daniel R. and Elise M. at £19.20 each.",
   },
 ];
