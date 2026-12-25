@@ -49,7 +49,7 @@ export const seed: Content = {
       order: 1,
       items: [
         { name: "Classic sourdough loaf", price: 5.5, tags: ["vegan"] },
-        { name: "Whole wheat sourdough", price: 5.8, tags: ["vegan"] },
+        { name: "Whole wheat sourdough", price: 5.7, tags: ["vegan"] },
         { name: "Olive and rosemary sourdough", price: 6.2, tags: ["vegan"] },
         { name: "Classic baguette", price: 2.8, tags: ["vegan"] },
         { name: "Butter croissant", price: 3.2, tags: ["vegetarian"] },
@@ -62,7 +62,7 @@ export const seed: Content = {
       slug: "drinks",
       order: 2,
       items: [
-        { name: "Coffee", price: 2.9, description: "Locally roasted, brewed in-house: espresso, americano or filter." },
+        { name: "Coffee", price: 3, description: "Locally roasted, brewed in-house: espresso, americano or filter." },
         { name: "Flat white", price: 3.6, description: "Double ristretto with steamed milk. Oat milk free." },
         {
           name: "Fresh juice",
@@ -84,7 +84,7 @@ export const seed: Content = {
       order: 3,
       items: [
         { name: "Berry tart", price: 4.8, tags: ["vegetarian"] },
-        { name: "Chocolate chip cookie cake, slice", price: 4.5, tags: ["vegetarian"] },
+        { name: "Chocolate chip cookie cake, slice", price: 4.4, tags: ["vegetarian"] },
         { name: "Lemon & poppy seed loaf", price: 3.8, tags: ["vegetarian"] },
         { name: "Vegan brownie", price: 3.4, tags: ["vegan"] },
       ],
