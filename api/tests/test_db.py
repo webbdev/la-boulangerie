@@ -23,6 +23,7 @@ from app.db import make_engine
 from app.models import Base, Chat, ChatMessage, DailyStock, HourlySale, PreOrder, PreOrderLine, Product, uk_now
 from scripts import sample_data
 from scripts.seed import write
+from tests.db_guard import same_database
 
 
 class DbTestSettings(BaseSettings):
@@ -43,8 +44,8 @@ def alembic(connection):
 
 @pytest.fixture(scope="module")
 def engine():
-    if URL == get_settings().database_url:
-        pytest.fail("TEST_DATABASE_URL is the same as DATABASE_URL: these tests would wipe it")
+    if same_database(URL, get_settings().database_url):
+        pytest.fail("TEST_DATABASE_URL and DATABASE_URL lead to the same database: these tests would wipe it")
     engine = make_engine(URL)
     with engine.begin() as conn:  # start from nothing, whatever an earlier run left
         Base.metadata.drop_all(conn)
