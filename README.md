@@ -16,6 +16,20 @@ A website for a neighbourhood bakery and coffee shop. It has editable content an
 |---|---|
 | ![Home page on mobile](docs/screenshots/home-mobile.png) | ![Eval run, 27/27](docs/screenshots/evals-27-of-27.png) |
 
+## Staff dashboard
+
+[Live dashboard](https://la-boulangerie.netlify.app/dashboard)
+
+<a href="https://la-boulangerie.netlify.app/dashboard">
+  <img src="docs/screenshots/dashboard-overview.png" width="480" alt="Staff dashboard overview: today's takings, sales by hour and the Ask Margot chat">
+</a>
+
+Three screens for bakery staff: an overview of the day, a bake plan and a chat with Margot.
+
+- Menu prices come from Sanity, the same source as the public site.
+- Staff can ask Margot about today's stock, sales and orders. She is read-only and tells staff to check allergen questions with the baker.
+- Sales, customers and forecasts are sample data. The forecast is not a trained model.
+
 | Folder | Stack | What it does |
 |---|---|---|
 | [`web/`](web) | Next.js 16 (App Router, Cache Components), TypeScript, Tailwind CSS 4 | The home page and the menu page: responsive, with a slide-in mobile menu, call and email buttons for pre-orders, and the chat widget |
