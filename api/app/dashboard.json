@@ -1,0 +1,233 @@
+{
+  "today": "2027-01-21",
+  "now": "14:00",
+  "taken_so_far_gbp": 1404,
+  "taken_by_now_last_week_gbp": 1326,
+  "expected_by_close_gbp": 2076,
+  "counter_orders": 184,
+  "sales_by_hour": [
+    {
+      "hour": 7,
+      "amount": 142,
+      "kind": "taken"
+    },
+    {
+      "hour": 8,
+      "amount": 262,
+      "kind": "taken"
+    },
+    {
+      "hour": 9,
+      "amount": 236,
+      "kind": "taken"
+    },
+    {
+      "hour": 10,
+      "amount": 176,
+      "kind": "taken"
+    },
+    {
+      "hour": 11,
+      "amount": 150,
+      "kind": "taken"
+    },
+    {
+      "hour": 12,
+      "amount": 243,
+      "kind": "taken"
+    },
+    {
+      "hour": 13,
+      "amount": 195,
+      "kind": "taken"
+    },
+    {
+      "hour": 14,
+      "amount": 131,
+      "kind": "forecast"
+    },
+    {
+      "hour": 15,
+      "amount": 162,
+      "kind": "forecast"
+    },
+    {
+      "hour": 16,
+      "amount": 170,
+      "kind": "forecast"
+    },
+    {
+      "hour": 17,
+      "amount": 128,
+      "kind": "forecast"
+    },
+    {
+      "hour": 18,
+      "amount": 81,
+      "kind": "forecast"
+    }
+  ],
+  "shelf": [
+    {
+      "item": "Butter croissant",
+      "baked": 90,
+      "left": 8,
+      "outlook": {
+        "kind": "sells-out",
+        "at": "15:00"
+      }
+    },
+    {
+      "item": "Classic sourdough loaf",
+      "baked": 48,
+      "left": 11,
+      "outlook": {
+        "kind": "sells-out",
+        "at": "16:00"
+      }
+    },
+    {
+      "item": "Pain au chocolat",
+      "baked": 60,
+      "left": 19,
+      "outlook": {
+        "kind": "sells-out",
+        "at": "17:00"
+      }
+    },
+    {
+      "item": "Classic baguette",
+      "baked": 60,
+      "left": 30,
+      "outlook": {
+        "kind": "lasts"
+      }
+    },
+    {
+      "item": "Berry tart",
+      "baked": 24,
+      "left": 12,
+      "outlook": {
+        "kind": "lasts"
+      }
+    },
+    {
+      "item": "Cheddar stuffed pretzel",
+      "baked": 30,
+      "left": 18,
+      "outlook": {
+        "kind": "left-over",
+        "count": 9
+      }
+    }
+  ],
+  "pre_orders_for_tomorrow": [
+    {
+      "collect_at": "07:00",
+      "customer": "Amara O.",
+      "order": "2 classic sourdough loaves",
+      "total_gbp": 11,
+      "confirmed": true
+    },
+    {
+      "collect_at": "07:30",
+      "customer": "Daniel R.",
+      "order": "6 butter croissants",
+      "total_gbp": 19.2,
+      "confirmed": true
+    },
+    {
+      "collect_at": "08:00",
+      "customer": "Priya S.",
+      "order": "1 olive and rosemary sourdough, 2 baguettes",
+      "total_gbp": 11.8,
+      "confirmed": false
+    },
+    {
+      "collect_at": "09:00",
+      "customer": "Tom W.",
+      "order": "12 vegan brownies",
+      "total_gbp": 40.8,
+      "confirmed": false
+    },
+    {
+      "collect_at": "10:30",
+      "customer": "Elise M.",
+      "order": "4 berry tarts",
+      "total_gbp": 19.2,
+      "confirmed": true
+    },
+    {
+      "collect_at": "11:00",
+      "customer": "Hugo B.",
+      "order": "3 whole wheat sourdough loaves",
+      "total_gbp": 17.1,
+      "confirmed": false
+    }
+  ],
+  "bake_plan_for_tomorrow": [
+    {
+      "item": "Butter croissant",
+      "baked_today": 90,
+      "counter_forecast": 104,
+      "pre_orders": 6,
+      "suggested": 110
+    },
+    {
+      "item": "Pain au chocolat",
+      "baked_today": 60,
+      "counter_forecast": 60,
+      "pre_orders": 0,
+      "suggested": 60
+    },
+    {
+      "item": "Classic sourdough loaf",
+      "baked_today": 48,
+      "counter_forecast": 52,
+      "pre_orders": 2,
+      "suggested": 54
+    },
+    {
+      "item": "Whole wheat sourdough",
+      "baked_today": 24,
+      "counter_forecast": 24,
+      "pre_orders": 3,
+      "suggested": 27
+    },
+    {
+      "item": "Olive and rosemary sourdough",
+      "baked_today": 18,
+      "counter_forecast": 18,
+      "pre_orders": 1,
+      "suggested": 19
+    },
+    {
+      "item": "Classic baguette",
+      "baked_today": 60,
+      "counter_forecast": 54,
+      "pre_orders": 2,
+      "suggested": 56
+    },
+    {
+      "item": "Cheddar stuffed pretzel",
+      "baked_today": 30,
+      "counter_forecast": 22,
+      "pre_orders": 0,
+      "suggested": 22
+    },
+    {
+      "item": "Berry tart",
+      "baked_today": 24,
+      "counter_forecast": 24,
+      "pre_orders": 4,
+      "suggested": 28
+    },
+    {
+      "item": "Vegan brownie",
+      "baked_today": 20,
+      "counter_forecast": 21,
+      "pre_orders": 12,
+      "suggested": 33
+    }
+  ]
+}

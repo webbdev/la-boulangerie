@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { API_URL } from "@/lib/api";
 import type { SavedAnswer } from "@/lib/dashboard/types";
 
 type Message = { from: "margot" | "staff"; text: string };
@@ -8,7 +9,7 @@ type Message = { from: "margot" | "staff"; text: string };
 const normalise = (s: string) => s.trim().toLowerCase().replace(/[?!.]+$/, "");
 
 /** Staff "Ask Margot" panel. The demo answers the suggested questions from saved answers,
- *  so it costs nothing to run; the API step connects it to Margot with read-only tools. */
+ *  and sends anything else to Margot in the API, who can only read the sample data. */
 export function StaffChat({ start, saved }: { start: Message[]; saved: SavedAnswer[] }) {
   const [messages, setMessages] = useState<Message[]>(start);
   const [input, setInput] = useState("");
@@ -19,20 +20,40 @@ export function StaffChat({ start, saved }: { start: Message[]; saved: SavedAnsw
     log.current?.scrollTo({ top: log.current.scrollHeight });
   }, [messages]);
 
-  function ask(text: string) {
+  async function ask(text: string) {
     const question = text.trim();
     if (!question || busy) return;
+    const history: Message[] = [...messages, { from: "staff", text: question }];
+    setMessages([...history, { from: "margot", text: "…" }]);
     setInput("");
     setBusy(true);
-    setMessages((m) => [...m, { from: "staff", text: question }, { from: "margot", text: "…" }]);
-    const match = saved.find((s) => normalise(s.question) === normalise(question));
-    const answer =
-      match?.answer ??
-      "In this demo I can answer the suggested questions only. Once I'm connected, I'll look this up in today's sales, shelf and orders.";
-    setTimeout(() => {
-      setMessages((m) => [...m.slice(0, -1), { from: "margot", text: answer }]);
+    const setReply = (reply: string) => setMessages((m) => [...m.slice(0, -1), { from: "margot", text: reply }]);
+
+    try {
+      const match = saved.find((s) => normalise(s.question) === normalise(question));
+      if (match) {
+        await new Promise((resolve) => setTimeout(resolve, 450));
+        return setReply(match.answer);
+      }
+      const res = await fetch(`${API_URL}/dashboard/assistant`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        // Skip the sample conversation at the start; send the last 12 messages.
+        body: JSON.stringify({
+          messages: history
+            .slice(start.length)
+            .slice(-12)
+            .map((m) => ({ role: m.from === "staff" ? "user" : "assistant", content: m.text })),
+        }),
+      });
+      if (res.status === 429) return setReply("I'm a little busy. Give me a moment and ask again.");
+      if (!res.ok) throw new Error(String(res.status));
+      setReply((await res.text()) || "Sorry, I didn't catch that. Could you ask again?");
+    } catch {
+      setReply("I can't reach my data right now. Please try again in a minute.");
+    } finally {
       setBusy(false);
-    }, 450);
+    }
   }
 
   return (

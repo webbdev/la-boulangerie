@@ -12,6 +12,7 @@ from .chat import ChatRequest, stream_reply
 from .config import Settings, get_settings
 from .content import get_content
 from .ratelimit import RateLimiter
+from .staff_chat import STAFF_FALLBACK, staff_prompt
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger(__name__)
@@ -63,6 +64,21 @@ async def chat(req: ChatRequest, request: Request, settings: SettingsDep) -> Str
     content = await get_content(settings)
     return StreamingResponse(
         stream_reply(req, content, settings),
+        media_type="text/plain; charset=utf-8",
+        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+    )
+
+
+@app.post("/dashboard/assistant")
+async def staff_chat(req: ChatRequest, request: Request, settings: SettingsDep) -> StreamingResponse:
+    """Staff Margot: read-only answers about the sample data, so it needs no login."""
+    if not request.app.state.chat_limiter.allow(client_ip(request, settings)):
+        raise HTTPException(status_code=429, detail="Too many messages, please wait a moment")
+    if req.messages[-1].role != "user":
+        raise HTTPException(status_code=422, detail="The last message must be from the user")
+    content = await get_content(settings)
+    return StreamingResponse(
+        stream_reply(req, content, settings, staff_prompt(content), STAFF_FALLBACK),
         media_type="text/plain; charset=utf-8",
         headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
     )
