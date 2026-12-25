@@ -136,6 +136,12 @@ def test_today_stops_at_now(data):
     assert all(s.sold_out_at is None or s.sold_out_at < sd.NOW for s in data.stock if s.date == sd.END)
 
 
+def test_todays_shelf_matches_the_dashboard(data):
+    today = {s.slug: (s.baked, s.sold) for s in data.stock if s.date == sd.END}
+    assert today == sd.TODAY_SHELF
+    assert next(s.left_over for s in data.stock if s.date == sd.END and s.slug == "butter-croissant") == 8
+
+
 def test_pre_orders(data):
     shelf = {p.slug for p in data.products if p.on_shelf}
     for o in data.pre_orders:

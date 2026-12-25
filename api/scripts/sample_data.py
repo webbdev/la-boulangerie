@@ -45,6 +45,21 @@ BANK_HOLIDAYS = {
 }
 CLOSED = {date(2026, 12, 25), date(2027, 1, 1)}
 
+# The dashboard's shelf at 14:00 on END, (baked, sold), exactly as in the website's mock.ts, so
+# the Overview and Margot's saved answers ("8 butter croissants left") still hold on this data.
+# The last three aren't on the Overview: their baked count is from the bake plan.
+TODAY_SHELF = {
+    "butter-croissant": (90, 82),
+    "classic-sourdough": (48, 37),
+    "pain-au-chocolat": (60, 41),
+    "classic-baguette": (60, 30),
+    "berry-tart": (24, 12),
+    "cheddar-pretzel": (30, 12),
+    "whole-wheat-sourdough": (24, 13),
+    "olive-rosemary-sourdough": (18, 10),
+    "vegan-brownie": (20, 7),
+}
+
 # Monday to Sunday, relative to Friday (same pattern as the dashboard mock).
 WEEKDAY = (0.80, 0.84, 0.86, 0.93, 1.00, 1.30, 1.18)
 SUNDAY = WEEKDAY[6]
@@ -297,6 +312,15 @@ def sell_day(
     return sales, stock
 
 
+def fixed_today(rng: random.Random, row: ProductRow, day: date, hours: range, now: time) -> tuple[list[SaleRow], StockRow]:
+    """TODAY_SHELF for one product, its sales spread over the hours so far with the usual curve."""
+    baked, sold = TODAY_SHELF[row.slug]
+    so_far = [h for h in hours if h < now.hour]
+    per_hour = Counter(rng.choices(so_far, hour_weights(row.profile.curve, hours)[: len(so_far)], k=sold))
+    sales = [SaleRow(day, h, row.slug, per_hour[h], per_hour[h] * row.price_pence) for h in so_far if per_hour[h]]
+    return sales, StockRow(day, row.slug, baked, sold, baked - sold, None)
+
+
 FIRST_NAMES = (
     "Amara", "Daniel", "Priya", "Tom", "Elise", "Hugo", "Sofia", "James", "Leila", "Owen", "Grace",
     "Mateo", "Hannah", "Kofi", "Ruth", "Sam", "Isla", "Ravi", "Chloe", "Felix", "Nadia", "Ben",
@@ -408,7 +432,10 @@ def generate(content: dict[str, Any], end: date = END, now: time = NOW, days: in
         weather = math.exp(rng.gauss(0, WEATHER_SPREAD))
         stop = now if day == end else None
         for row in products:
-            day_sales, day_stock = sell_day(rng, row, day, hours, weather, stop)
+            if (day, stop) == (END, NOW) and row.slug in TODAY_SHELF:
+                day_sales, day_stock = fixed_today(rng, row, day, hours, now)
+            else:
+                day_sales, day_stock = sell_day(rng, row, day, hours, weather, stop)
             sales.extend(day_sales)
             if day_stock:
                 stock.append(day_stock)
